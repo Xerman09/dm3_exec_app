@@ -15,14 +15,18 @@ export default function TabsLayout() {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
           borderTopWidth: 1,
-          height: Platform.OS === 'ios' ? 82 : 66,
+          height: Platform.OS === 'ios' ? 84 : 72,
           paddingBottom: Platform.OS === 'ios' ? 22 : 10,
-          paddingTop: 8,
+          paddingTop: 6,
+        },
+        tabBarItemStyle: {
+          paddingVertical: 2,
         },
         tabBarLabelStyle: {
           fontSize: 11,
+          lineHeight: 14,
           fontWeight: '700',
-          letterSpacing: 0.1,
+          marginTop: 2,
         },
       }}
     >

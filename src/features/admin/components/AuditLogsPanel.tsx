@@ -20,7 +20,12 @@ export function AuditLogsPanel() {
     <View style={styles.card}>
       <Text style={styles.sectionTitle}>HIPAA Security Audit Trail</Text>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+      <ScrollView
+        horizontal
+        style={styles.chipScroll}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chipRow}
+      >
         {ACTIONS.map((a) => {
           const active = action === a;
           return (
@@ -115,7 +120,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   sectionTitle: { ...typography.heading, fontSize: 16, color: colors.textPrimary },
-  chipRow: { gap: spacing.sm },
+  chipScroll: { flexGrow: 0, flexShrink: 0 },
+  chipRow: { gap: spacing.sm, alignItems: 'center' },
   chip: {
     paddingHorizontal: spacing.md,
     paddingVertical: 6,

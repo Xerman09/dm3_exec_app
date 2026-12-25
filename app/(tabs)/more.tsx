@@ -16,13 +16,13 @@ import { colors, radius, spacing, typography } from '@/theme/tokens';
 
 type AdminSection = 'security' | 'alerts' | 'team' | 'profile' | 'complaints' | 'audit';
 
-const SECTIONS: { key: AdminSection; label: string }[] = [
-  { key: 'security', label: 'Security' },
-  { key: 'alerts', label: 'Alerts' },
-  { key: 'team', label: 'Team' },
-  { key: 'profile', label: 'Clinic Profile' },
-  { key: 'complaints', label: 'Complaints' },
-  { key: 'audit', label: 'Audit Logs' },
+const SECTIONS: { key: AdminSection; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { key: 'security', label: 'Security', icon: 'shield-checkmark-outline' },
+  { key: 'alerts', label: 'Alerts', icon: 'notifications-outline' },
+  { key: 'team', label: 'Team', icon: 'people-outline' },
+  { key: 'profile', label: 'Clinic Profile', icon: 'business-outline' },
+  { key: 'complaints', label: 'Complaints', icon: 'chatbox-ellipses-outline' },
+  { key: 'audit', label: 'Audit Logs', icon: 'document-text-outline' },
 ];
 
 export default function MoreTab() {
@@ -83,6 +83,7 @@ export default function MoreTab() {
         {/* Horizontal Admin Section Switcher */}
         <ScrollView
           horizontal
+          style={styles.navScroll}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.navRow}
         >
@@ -94,6 +95,11 @@ export default function MoreTab() {
                 style={[styles.navChip, active && styles.navChipActive]}
                 onPress={() => setSection(s.key)}
               >
+                <Ionicons
+                  name={s.icon}
+                  size={14}
+                  color={active ? '#FFFFFF' : colors.textSecondary}
+                />
                 <Text style={[styles.navChipText, active && styles.navChipTextActive]}>
                   {s.label}
                 </Text>
@@ -214,20 +220,29 @@ const styles = StyleSheet.create({
     maxWidth: 760,
     alignSelf: 'center',
   },
+  navScroll: {
+    flexGrow: 0,
+    flexShrink: 0,
+  },
   navRow: {
     gap: spacing.sm,
+    alignItems: 'center',
+    paddingVertical: 2,
   },
   navChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 36,
     paddingHorizontal: spacing.md,
-    paddingVertical: 8,
     borderRadius: radius.full,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
   navChipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: colors.navy,
+    borderColor: colors.navy,
   },
   navChipText: {
     ...typography.caption,

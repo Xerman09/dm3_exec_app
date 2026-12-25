@@ -103,6 +103,7 @@ export default function DashboardTab() {
           {/* Date Range Preset Chips */}
           <ScrollView
             horizontal
+            style={styles.presetScroll}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.presetRow}
           >
@@ -333,8 +334,13 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: spacing.lg,
   },
+  presetScroll: {
+    flexGrow: 0,
+    flexShrink: 0,
+  },
   presetRow: {
     gap: spacing.sm,
+    alignItems: 'center',
   },
   presetChip: {
     paddingHorizontal: spacing.md,

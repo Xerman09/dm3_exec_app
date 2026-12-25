@@ -171,6 +171,7 @@ export default function OperationsTab() {
         {segment === 'deliveries' ? (
           <ScrollView
             horizontal
+            style={styles.chipScroll}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.chipRow}
           >
@@ -202,6 +203,7 @@ export default function OperationsTab() {
         {segment === 'swo' ? (
           <ScrollView
             horizontal
+            style={styles.chipScroll}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.chipRow}
           >
@@ -526,8 +528,13 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textSecondary,
   },
+  chipScroll: {
+    flexGrow: 0,
+    flexShrink: 0,
+  },
   chipRow: {
     gap: spacing.sm,
+    alignItems: 'center',
   },
   chip: {
     paddingHorizontal: spacing.md,
