@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { Platform } from 'react-native';
 
 import { colors } from '@/theme/tokens';
 
@@ -13,13 +14,15 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 62,
-          paddingBottom: 8,
-          paddingTop: 6,
+          borderTopWidth: 1,
+          height: Platform.OS === 'ios' ? 82 : 66,
+          paddingBottom: Platform.OS === 'ios' ? 22 : 10,
+          paddingTop: 8,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '600',
+          fontWeight: '700',
+          letterSpacing: 0.1,
         },
       }}
     >
@@ -27,9 +30,9 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Dashboard',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="grid-outline"
+              name={focused ? 'grid' : 'grid-outline'}
               size={size}
               color={typeof color === 'string' ? color : colors.textMuted}
             />
@@ -40,9 +43,9 @@ export default function TabsLayout() {
         name="billing"
         options={{
           title: 'Billing',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="cash-outline"
+              name={focused ? 'wallet' : 'wallet-outline'}
               size={size}
               color={typeof color === 'string' ? color : colors.textMuted}
             />
@@ -53,9 +56,9 @@ export default function TabsLayout() {
         name="operations"
         options={{
           title: 'Operations',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="cube-outline"
+              name={focused ? 'cube' : 'cube-outline'}
               size={size}
               color={typeof color === 'string' ? color : colors.textMuted}
             />
@@ -66,9 +69,9 @@ export default function TabsLayout() {
         name="reports"
         options={{
           title: 'Reports',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="bar-chart-outline"
+              name={focused ? 'bar-chart' : 'bar-chart-outline'}
               size={size}
               color={typeof color === 'string' ? color : colors.textMuted}
             />
@@ -78,10 +81,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="more"
         options={{
-          title: 'More',
-          tabBarIcon: ({ color, size }) => (
+          title: 'Admin',
+          tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
-              name="settings-outline"
+              name={focused ? 'shield-checkmark' : 'shield-checkmark-outline'}
               size={size}
               color={typeof color === 'string' ? color : colors.textMuted}
             />

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { useAuthStore } from '@/store/authStore';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
@@ -10,42 +10,54 @@ interface TenantHeaderProps {
 }
 
 /**
- * Persistent Tenant Context Header
- * Always displays the authenticated business name and acc_no so executives
- * have unmistakable visibility of their isolated tenant scope.
+ * Executive Dark-Slate Tenant Context Header
+ * Displays the DM3 Exec mark, active clinic name + acc_no pill, and role badge.
  */
 export function TenantHeader({ title, subtitle }: TenantHeaderProps) {
   const business = useAuthStore((s) => s.business);
   const user = useAuthStore((s) => s.user);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.topRow}>
-        <View style={styles.tenantPill}>
-          <Ionicons name="business-outline" size={14} color={colors.primaryDark} />
-          <Text style={styles.tenantText} numberOfLines={1}>
-            {business?.name ?? 'DM3 Clinic'} · ACC #{business?.acc_no ?? '—'}
-          </Text>
+    <View style={styles.wrapper}>
+      <View style={styles.inner}>
+        <View style={styles.topRow}>
+          <View style={styles.brandRow}>
+            <Image
+              source={require('../../assets/dm3-exec-logo.png')}
+              style={styles.miniLogo}
+              accessibilityLabel="DM3 Exec"
+            />
+            <View style={styles.tenantPill}>
+              <Ionicons name="business" size={12} color={colors.primaryLight} />
+              <Text style={styles.tenantText} numberOfLines={1}>
+                {business?.name ?? 'DM3 Clinic'} · #{business?.acc_no ?? '—'}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.rolePill}>
+            <Text style={styles.roleText}>{(user?.role ?? 'admin').toUpperCase()}</Text>
+          </View>
         </View>
-        <View style={styles.rolePill}>
-          <Text style={styles.roleText}>{(user?.role ?? 'admin').toUpperCase()}</Text>
-        </View>
-      </View>
 
-      <Text style={styles.title}>{title}</Text>
-      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        <Text style={styles.title}>{title}</Text>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      </View>
+      <View style={styles.accentBar} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+  wrapper: {
+    backgroundColor: colors.navy,
+  },
+  inner: {
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.md,
+    paddingBottom: spacing.lg,
     gap: 4,
   },
   topRow: {
@@ -53,13 +65,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
-    marginBottom: 4,
+    marginBottom: 6,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    flexShrink: 1,
+  },
+  miniLogo: {
+    width: 26,
+    height: 26,
+    borderRadius: 7,
   },
   tenantPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.navyElevated,
+    borderWidth: 1,
+    borderColor: colors.navyBorder,
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
     borderRadius: radius.full,
@@ -67,26 +92,34 @@ const styles = StyleSheet.create({
   },
   tenantText: {
     ...typography.caption,
-    color: colors.primaryDark,
+    color: '#E2E8F0',
     fontWeight: '600',
   },
   rolePill: {
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: 'rgba(20, 184, 166, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(20, 184, 166, 0.35)',
     paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
+    paddingVertical: 3,
     borderRadius: radius.full,
   },
   roleText: {
-    ...typography.caption,
-    color: colors.textSecondary,
+    fontSize: 10,
+    letterSpacing: 0.5,
+    color: colors.primaryLight,
     fontWeight: '700',
   },
   title: {
     ...typography.title,
-    color: colors.textPrimary,
+    color: '#FFFFFF',
   },
   subtitle: {
     ...typography.caption,
-    color: colors.textSecondary,
+    color: colors.navyMuted,
+  },
+  accentBar: {
+    height: 3,
+    backgroundColor: colors.primaryLight,
+    opacity: 0.85,
   },
 });

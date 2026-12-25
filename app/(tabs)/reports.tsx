@@ -120,6 +120,7 @@ export default function ReportsTab() {
       <TenantHeader title="Reports & Export" subtitle="Business, Standard, and T-Code analytics" />
 
       <ScrollView
+        style={{ flex: 1, backgroundColor: colors.background }}
         contentContainerStyle={styles.content}
         refreshControl={
           <RefreshControl
@@ -317,12 +318,17 @@ export default function ReportsTab() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.navy,
   },
   content: {
     padding: spacing.lg,
     gap: spacing.lg,
     paddingBottom: spacing.xxl,
+    backgroundColor: colors.background,
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
   },
   topControls: {
     backgroundColor: colors.surface,

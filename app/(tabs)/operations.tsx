@@ -71,6 +71,7 @@ export default function OperationsTab() {
       />
 
       <ScrollView
+        style={{ flex: 1, backgroundColor: colors.background }}
         contentContainerStyle={styles.content}
         refreshControl={
           <RefreshControl
@@ -467,12 +468,17 @@ export default function OperationsTab() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.navy,
   },
   content: {
     padding: spacing.lg,
     gap: spacing.md,
     paddingBottom: spacing.xxl,
+    backgroundColor: colors.background,
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
   },
   segmented: {
     flexDirection: 'row',

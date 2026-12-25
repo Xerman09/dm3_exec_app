@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/theme/tokens';
+import { colors, radius, shadows, spacing, typography } from '@/theme/tokens';
 
 interface KpiCardProps {
   label: string;
@@ -24,24 +24,34 @@ export function KpiCard({
 }: KpiCardProps) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.card, pressed && onPress && styles.cardPressed]}
+      style={({ pressed }) => [
+        styles.card,
+        shadows.card,
+        pressed && onPress && styles.cardPressed,
+      ]}
       onPress={onPress}
       disabled={!onPress}
     >
-      <View style={styles.topRow}>
+      <View style={[styles.topAccent, { backgroundColor: accentColor }]} />
+      <View style={styles.inner}>
+        <View style={styles.topRow}>
+          <View style={[styles.iconWrap, { backgroundColor: softBg }]}>
+            <Ionicons name={icon} size={18} color={accentColor} />
+          </View>
+          {onPress ? (
+            <Ionicons name="arrow-forward" size={14} color={colors.textMuted} />
+          ) : null}
+        </View>
+        <Text style={styles.value}>{value}</Text>
         <Text style={styles.label} numberOfLines={1}>
           {label}
         </Text>
-        <View style={[styles.iconWrap, { backgroundColor: softBg }]}>
-          <Ionicons name={icon} size={18} color={accentColor} />
-        </View>
+        {subtitle ? (
+          <Text style={styles.subtitle} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
-      <Text style={styles.value}>{value}</Text>
-      {subtitle ? (
-        <Text style={styles.subtitle} numberOfLines={1}>
-          {subtitle}
-        </Text>
-      ) : null}
     </Pressable>
   );
 }
@@ -54,27 +64,29 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.md,
-    gap: 6,
+    overflow: 'hidden',
   },
   cardPressed: {
-    opacity: 0.85,
+    opacity: 0.88,
+    transform: [{ scale: 0.985 }],
+  },
+  topAccent: {
+    height: 3,
+    width: '100%',
+  },
+  inner: {
+    padding: spacing.md,
+    gap: 4,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.xs,
-  },
-  label: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    fontWeight: '600',
-    flex: 1,
+    marginBottom: 6,
   },
   iconWrap: {
-    width: 32,
-    height: 32,
+    width: 36,
+    height: 36,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -82,9 +94,15 @@ const styles = StyleSheet.create({
   value: {
     ...typography.kpiValue,
     color: colors.textPrimary,
+    fontVariant: ['tabular-nums'],
+  },
+  label: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontWeight: '700',
   },
   subtitle: {
-    ...typography.caption,
+    fontSize: 11,
     color: colors.textMuted,
   },
 });

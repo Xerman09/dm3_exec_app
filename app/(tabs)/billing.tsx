@@ -99,6 +99,7 @@ export default function BillingTab() {
       <TenantHeader title="Billing & Financials" subtitle="Monthly & yearly billing analytics" />
 
       <ScrollView
+        style={{ flex: 1, backgroundColor: colors.background }}
         contentContainerStyle={styles.content}
         refreshControl={
           <RefreshControl
@@ -312,12 +313,17 @@ export default function BillingTab() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.navy,
   },
   content: {
     padding: spacing.lg,
     gap: spacing.lg,
     paddingBottom: spacing.xxl,
+    backgroundColor: colors.background,
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
   },
   controlsCard: {
     backgroundColor: colors.surface,

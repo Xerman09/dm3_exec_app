@@ -110,7 +110,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <AuthNavigationGate />
       </QueryClientProvider>
     </SafeAreaProvider>

@@ -20,7 +20,7 @@ import { z } from 'zod';
 import { loginApi } from '@/api/auth';
 import { ApiClientError } from '@/api/client';
 import { useAuthStore } from '@/store/authStore';
-import { colors, radius, spacing, typography } from '@/theme/tokens';
+import { colors, radius, shadows, spacing, typography } from '@/theme/tokens';
 
 const loginSchema = z.object({
   account: z
@@ -88,134 +88,149 @@ export default function LoginScreen() {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.header}>
-            <Image
-              source={require('../../assets/dm3-exec-logo.png')}
-              style={styles.logoImage}
-              accessibilityLabel="DM3 Exec Logo"
-            />
-            <Text style={styles.title}>DM3 Exec</Text>
-            <Text style={styles.subtitle}>
-              Sign in with your clinic account to access executive analytics.
-            </Text>
-          </View>
-
-          <View style={styles.card}>
-            {serverError ? (
-              <View style={styles.errorBanner}>
-                <Ionicons name="alert-circle" size={18} color={colors.danger} />
-                <Text style={styles.errorBannerText}>{serverError}</Text>
-              </View>
-            ) : null}
-
-            <View style={styles.field}>
-              <Text style={styles.label}>Business Account #</Text>
-              <Controller
-                control={control}
-                name="account"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <TextInput
-                    style={[styles.input, errors.account && styles.inputError]}
-                    placeholder="e.g. 102"
-                    placeholderTextColor={colors.textMuted}
-                    keyboardType="number-pad"
-                    autoCapitalize="none"
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    editable={!isSubmitting}
-                  />
-                )}
-              />
-              {errors.account ? (
-                <Text style={styles.fieldError}>{errors.account.message}</Text>
-              ) : null}
-            </View>
-
-            <View style={styles.field}>
-              <Text style={styles.label}>Username</Text>
-              <Controller
-                control={control}
-                name="username"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <TextInput
-                    style={[styles.input, errors.username && styles.inputError]}
-                    placeholder="Admin or owner username"
-                    placeholderTextColor={colors.textMuted}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    editable={!isSubmitting}
-                  />
-                )}
-              />
-              {errors.username ? (
-                <Text style={styles.fieldError}>{errors.username.message}</Text>
-              ) : null}
-            </View>
-
-            <View style={styles.field}>
-              <Text style={styles.label}>Password</Text>
-              <View style={styles.passwordWrap}>
-                <Controller
-                  control={control}
-                  name="password"
-                  render={({ field: { onChange, onBlur, value } }) => (
-                    <TextInput
-                      style={[
-                        styles.input,
-                        styles.passwordInput,
-                        errors.password && styles.inputError,
-                      ]}
-                      placeholder="Enter your password"
-                      placeholderTextColor={colors.textMuted}
-                      secureTextEntry={!showPassword}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      editable={!isSubmitting}
-                    />
-                  )}
+          <View style={styles.container}>
+            <View style={styles.header}>
+              <View style={styles.logoHalo}>
+                <Image
+                  source={require('../../assets/dm3-exec-logo.png')}
+                  style={styles.logoImage}
+                  accessibilityLabel="DM3 Exec Logo"
                 />
-                <Pressable
-                  style={styles.eyeButton}
-                  onPress={() => setShowPassword((prev) => !prev)}
-                  hitSlop={8}
-                >
-                  <Ionicons
-                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                    size={20}
-                    color={colors.textSecondary}
-                  />
-                </Pressable>
               </View>
-              {errors.password ? (
-                <Text style={styles.fieldError}>{errors.password.message}</Text>
-              ) : null}
+              <Text style={styles.title}>DM3 Exec</Text>
+              <Text style={styles.subtitle}>
+                Executive analytics & oversight for DM3 clinic leaders
+              </Text>
             </View>
 
-            <Pressable
-              style={[styles.submitBtn, isSubmitting && styles.submitBtnDisabled]}
-              onPress={() => void handleSubmit(onSubmit)()}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.submitBtnText}>Sign In</Text>
-              )}
-            </Pressable>
-          </View>
+            <View style={[styles.card, shadows.elevated]}>
+              <Text style={styles.cardHeading}>Sign In</Text>
 
-          <View style={styles.footerNotice}>
-            <Ionicons name="lock-closed-outline" size={14} color={colors.textMuted} />
-            <Text style={styles.footerText}>
-              Restricted to Business Admins & Owners · HIPAA Audited Access
-            </Text>
+              {serverError ? (
+                <View style={styles.errorBanner}>
+                  <Ionicons name="alert-circle" size={18} color={colors.danger} />
+                  <Text style={styles.errorBannerText}>{serverError}</Text>
+                </View>
+              ) : null}
+
+              <View style={styles.field}>
+                <Text style={styles.label}>Business Account #</Text>
+                <View style={[styles.inputWrap, errors.account && styles.inputError]}>
+                  <Ionicons name="business-outline" size={18} color={colors.textMuted} />
+                  <Controller
+                    control={control}
+                    name="account"
+                    render={({ field: { onChange, onBlur, value } }) => (
+                      <TextInput
+                        style={styles.input}
+                        placeholder="e.g. 2"
+                        placeholderTextColor={colors.textMuted}
+                        keyboardType="number-pad"
+                        autoCapitalize="none"
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                        editable={!isSubmitting}
+                      />
+                    )}
+                  />
+                </View>
+                {errors.account ? (
+                  <Text style={styles.fieldError}>{errors.account.message}</Text>
+                ) : null}
+              </View>
+
+              <View style={styles.field}>
+                <Text style={styles.label}>Username</Text>
+                <View style={[styles.inputWrap, errors.username && styles.inputError]}>
+                  <Ionicons name="person-outline" size={18} color={colors.textMuted} />
+                  <Controller
+                    control={control}
+                    name="username"
+                    render={({ field: { onChange, onBlur, value } }) => (
+                      <TextInput
+                        style={styles.input}
+                        placeholder="Admin or owner username"
+                        placeholderTextColor={colors.textMuted}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                        editable={!isSubmitting}
+                      />
+                    )}
+                  />
+                </View>
+                {errors.username ? (
+                  <Text style={styles.fieldError}>{errors.username.message}</Text>
+                ) : null}
+              </View>
+
+              <View style={styles.field}>
+                <Text style={styles.label}>Password</Text>
+                <View style={[styles.inputWrap, errors.password && styles.inputError]}>
+                  <Ionicons name="lock-closed-outline" size={18} color={colors.textMuted} />
+                  <Controller
+                    control={control}
+                    name="password"
+                    render={({ field: { onChange, onBlur, value } }) => (
+                      <TextInput
+                        style={styles.input}
+                        placeholder="Enter your password"
+                        placeholderTextColor={colors.textMuted}
+                        secureTextEntry={!showPassword}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                        editable={!isSubmitting}
+                      />
+                    )}
+                  />
+                  <Pressable
+                    onPress={() => setShowPassword((prev) => !prev)}
+                    hitSlop={8}
+                  >
+                    <Ionicons
+                      name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                      size={20}
+                      color={colors.textSecondary}
+                    />
+                  </Pressable>
+                </View>
+                {errors.password ? (
+                  <Text style={styles.fieldError}>{errors.password.message}</Text>
+                ) : null}
+              </View>
+
+              <Pressable
+                style={({ pressed }) => [
+                  styles.submitBtn,
+                  isSubmitting && styles.submitBtnDisabled,
+                  pressed && !isSubmitting && { opacity: 0.9 },
+                ]}
+                onPress={() => void handleSubmit(onSubmit)()}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <>
+                    <Text style={styles.submitBtnText}>Sign In</Text>
+                    <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+                  </>
+                )}
+              </Pressable>
+            </View>
+
+            <View style={styles.footerNotice}>
+              <Ionicons name="shield-checkmark-outline" size={14} color={colors.primaryLight} />
+              <Text style={styles.footerText}>
+                HIPAA Encrypted · Tenant-Isolated Executive Access
+              </Text>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -226,7 +241,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.navy,
   },
   flex: {
     flex: 1,
@@ -235,34 +250,53 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     padding: spacing.xl,
-    gap: spacing.lg,
+  },
+  container: {
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
+    gap: spacing.xl,
   },
   header: {
     alignItems: 'center',
     gap: spacing.xs,
   },
-  logoImage: {
-    width: 76,
-    height: 76,
-    borderRadius: radius.xl,
+  logoHalo: {
+    padding: 5,
+    borderRadius: 26,
+    backgroundColor: 'rgba(20, 184, 166, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(20, 184, 166, 0.35)',
     marginBottom: spacing.xs,
   },
+  logoImage: {
+    width: 78,
+    height: 78,
+    borderRadius: 21,
+  },
   title: {
-    ...typography.title,
-    color: colors.textPrimary,
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
   },
   subtitle: {
     ...typography.body,
-    color: colors.textSecondary,
+    fontSize: 14,
+    color: colors.navyMuted,
     textAlign: 'center',
   },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
+    borderRadius: radius.xl,
+    padding: spacing.xl,
     gap: spacing.md,
+  },
+  cardHeading: {
+    ...typography.heading,
+    fontSize: 19,
+    color: colors.textPrimary,
+    marginBottom: 2,
   },
   errorBanner: {
     flexDirection: 'row',
@@ -284,43 +318,40 @@ const styles = StyleSheet.create({
   label: {
     ...typography.caption,
     color: colors.textSecondary,
-    fontWeight: '600',
+    fontWeight: '700',
   },
-  input: {
-    borderWidth: 1,
+  inputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: radius.md,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surfaceMuted,
     paddingHorizontal: spacing.md,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: colors.textPrimary,
+    paddingVertical: 11,
   },
   inputError: {
     borderColor: colors.danger,
   },
-  passwordWrap: {
-    position: 'relative',
-    justifyContent: 'center',
-  },
-  passwordInput: {
-    paddingRight: 44,
-  },
-  eyeButton: {
-    position: 'absolute',
-    right: 12,
+  input: {
+    flex: 1,
+    fontSize: 15,
+    color: colors.textPrimary,
   },
   fieldError: {
     ...typography.caption,
     color: colors.danger,
   },
   submitBtn: {
-    marginTop: spacing.xs,
+    marginTop: spacing.sm,
     backgroundColor: colors.primary,
     borderRadius: radius.md,
-    paddingVertical: 14,
+    paddingVertical: 15,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.sm,
   },
   submitBtnDisabled: {
     opacity: 0.7,
@@ -338,6 +369,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     ...typography.caption,
-    color: colors.textMuted,
+    color: colors.navyMuted,
   },
 });

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/theme/tokens';
+import { colors, radius, shadows, spacing, typography } from '@/theme/tokens';
 
 interface SwoBreakdownCardProps {
   signed: number;
@@ -16,10 +16,15 @@ export function SwoBreakdownCard({ signed, unsigned, others, total }: SwoBreakdo
   const othersPct = Math.max(0, 100 - signedPct - unsignedPct);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, shadows.card]}>
       <View style={styles.headerRow}>
-        <Text style={styles.title}>SWO Compliance Status</Text>
-        <Text style={styles.rateBadge}>{total > 0 ? `${signedPct}% Signed` : 'No SWOs'}</Text>
+        <View>
+          <Text style={styles.title}>SWO Compliance Status</Text>
+          <Text style={styles.sub}>{total.toLocaleString()} total orders in range</Text>
+        </View>
+        <View style={styles.ratePill}>
+          <Text style={styles.rateBadge}>{total > 0 ? `${signedPct}% Signed` : 'No SWOs'}</Text>
+        </View>
       </View>
 
       <View style={styles.barTrack}>
@@ -43,18 +48,18 @@ export function SwoBreakdownCard({ signed, unsigned, others, total }: SwoBreakdo
       <View style={styles.legendRow}>
         <View style={styles.legendItem}>
           <View style={[styles.dot, { backgroundColor: colors.success }]} />
-          <Text style={styles.legendText}>Signed ({signed})</Text>
+          <Text style={styles.legendText}>Signed ({signed.toLocaleString()})</Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.dot, { backgroundColor: colors.warning }]} />
           <Text style={styles.legendText}>
-            Unsigned ({unsigned} · {total > 0 ? `${unsignedPct}%` : '0%'})
+            Unsigned ({unsigned.toLocaleString()} · {total > 0 ? `${unsignedPct}%` : '0%'})
           </Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.dot, { backgroundColor: colors.info }]} />
           <Text style={styles.legendText}>
-            Others ({others} · {total > 0 ? `${othersPct}%` : '0%'})
+            Others ({others.toLocaleString()} · {total > 0 ? `${othersPct}%` : '0%'})
           </Text>
         </View>
       </View>
@@ -75,24 +80,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: spacing.sm,
   },
   title: {
     ...typography.heading,
-    fontSize: 16,
     color: colors.textPrimary,
+  },
+  sub: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: 2,
+  },
+  ratePill: {
+    backgroundColor: colors.primarySoft,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
+    borderRadius: radius.full,
   },
   rateBadge: {
     ...typography.caption,
     color: colors.primaryDark,
-    backgroundColor: colors.primarySoft,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: radius.full,
     fontWeight: '700',
   },
   barTrack: {
     flexDirection: 'row',
-    height: 12,
+    height: 14,
     borderRadius: radius.full,
     overflow: 'hidden',
     backgroundColor: colors.surfaceMuted,
@@ -112,12 +124,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   dot: {
-    width: 8,
-    height: 8,
+    width: 9,
+    height: 9,
     borderRadius: radius.full,
   },
   legendText: {
     ...typography.caption,
     color: colors.textSecondary,
+    fontWeight: '600',
   },
 });
