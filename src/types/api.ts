@@ -3,7 +3,7 @@
  * All endpoints strictly scope data to the authenticated tenant (acc_no) from the JWT.
  */
 
-export type ExecRole = 'admin' | 'owner';
+export type ExecRole = 'superadmin' | 'admin' | 'owner';
 
 export interface PaginationMeta {
   page: number;
