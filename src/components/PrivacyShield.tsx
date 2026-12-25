@@ -1,7 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { type ReactNode, useEffect, useState } from 'react';
-import { AppState, type AppStateStatus, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  AppState,
+  type AppStateStatus,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { logoutApi } from '@/api/auth';
 import { useBiometrics } from '@/hooks/useBiometrics';
@@ -65,7 +74,7 @@ export function PrivacyShield({ children }: PrivacyShieldProps) {
 
   return (
     <View style={styles.root} onTouchStart={recordActivity}>
-      {status === 'authenticated' ? <AuthenticatedScreenGuard /> : null}
+      {status === 'authenticated' && Platform.OS !== 'web' ? <AuthenticatedScreenGuard /> : null}
       {children}
 
       {showOverlay ? (
