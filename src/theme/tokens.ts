@@ -1,40 +1,42 @@
 import { Platform } from 'react-native';
 
 /**
- * DM3 Exec App — Executive Design System Tokens
+ * DM3 Exec App — Restrained Editorial Design System Tokens
+ * Warm-neutral monochrome surfaces, crisp 1px hairlines, tabular numerals,
+ * and a single disciplined accent ink.
  */
 
 export const colors = {
-  // Executive Dark Chrome
-  navy: '#0F172A',
-  navyElevated: '#1E293B',
-  navyBorder: '#334155',
-  navyMuted: '#94A3B8',
+  // Primary Ink & Chrome
+  navy: '#111111',
+  navyElevated: '#1C1C1B',
+  navyBorder: '#2E2E2C',
+  navyMuted: '#8A8A87',
 
-  // Brand & Primary (Medical Teal)
-  primary: '#0F766E',
-  primaryLight: '#14B8A6',
-  primaryDark: '#115E59',
-  primarySoft: '#CCFBF1',
+  // Single Disciplined Brand Accent (Deep Pine)
+  primary: '#0D6E5E',
+  primaryLight: '#0F766E',
+  primaryDark: '#094E43',
+  primarySoft: '#ECFDF5',
 
-  // Neutrals
-  background: '#F1F5F9',
+  // Warm-Neutral Architectural Surfaces
+  background: '#F7F7F5',
   surface: '#FFFFFF',
-  surfaceMuted: '#F8FAFC',
-  border: '#E2E8F0',
-  textPrimary: '#0F172A',
-  textSecondary: '#475569',
-  textMuted: '#94A3B8',
+  surfaceMuted: '#F1F1EE',
+  border: '#E5E5E0',
+  textPrimary: '#111111',
+  textSecondary: '#52524E',
+  textMuted: '#8A8A85',
 
-  // Semantic Status
-  success: '#16A34A',
-  successSoft: '#DCFCE7',
-  warning: '#D97706',
-  warningSoft: '#FEF3C7',
-  danger: '#DC2626',
-  dangerSoft: '#FEE2E2',
-  info: '#0284C7',
-  infoSoft: '#E0F2FE',
+  // Restrained Semantic Ink (used sparingly for dots & alert values)
+  success: '#15803D',
+  successSoft: '#F0FDF4',
+  warning: '#B45309',
+  warningSoft: '#FFFBEB',
+  danger: '#B91C1C',
+  dangerSoft: '#FEF2F2',
+  info: '#1D4ED8',
+  infoSoft: '#EFF6FF',
 } as const;
 
 export const spacing = {
@@ -47,30 +49,30 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 22,
+  sm: 6,
+  md: 8,
+  lg: 10,
+  xl: 12,
   full: 9999,
 } as const;
 
 export const typography = {
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700' as const,
-    lineHeight: 30,
-    letterSpacing: -0.4,
+    lineHeight: 28,
+    letterSpacing: -0.5,
   },
   heading: {
-    fontSize: 17,
-    fontWeight: '700' as const,
-    lineHeight: 23,
+    fontSize: 15,
+    fontWeight: '600' as const,
+    lineHeight: 20,
     letterSpacing: -0.2,
   },
   body: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '400' as const,
-    lineHeight: 22,
+    lineHeight: 20,
   },
   caption: {
     fontSize: 12,
@@ -78,40 +80,41 @@ export const typography = {
     lineHeight: 16,
   },
   kpiValue: {
-    fontSize: 28,
-    fontWeight: '800' as const,
+    fontSize: 30,
+    fontWeight: '700' as const,
     lineHeight: 34,
-    letterSpacing: -0.6,
+    letterSpacing: -0.8,
   },
 } as const;
 
+// Hairline craft: crisp borders instead of heavy blurry drop shadows
 export const shadows = {
   card: Platform.select({
     ios: {
-      shadowColor: '#0F172A',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.06,
-      shadowRadius: 12,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.03,
+      shadowRadius: 2,
     },
     android: {
-      elevation: 2,
+      elevation: 0,
     },
     default: {
-      boxShadow: '0px 4px 14px rgba(15, 23, 42, 0.06)',
+      boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.03)',
     },
   }),
   elevated: Platform.select({
     ios: {
-      shadowColor: '#0F172A',
-      shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.14,
-      shadowRadius: 20,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.05,
+      shadowRadius: 6,
     },
     android: {
-      elevation: 6,
+      elevation: 1,
     },
     default: {
-      boxShadow: '0px 10px 28px rgba(15, 23, 42, 0.14)',
+      boxShadow: '0px 2px 6px rgba(0, 0, 0, 0.04)',
     },
   }),
 };

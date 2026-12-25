@@ -20,7 +20,7 @@ import { z } from 'zod';
 import { loginApi } from '@/api/auth';
 import { ApiClientError } from '@/api/client';
 import { useAuthStore } from '@/store/authStore';
-import { colors, radius, shadows, spacing, typography } from '@/theme/tokens';
+import { colors, radius, spacing, typography } from '@/theme/tokens';
 
 const loginSchema = z.object({
   account: z
@@ -73,7 +73,7 @@ export default function LoginScreen() {
       if (err instanceof ApiClientError) {
         setServerError(err.message);
       } else {
-        setServerError('Unable to sign in. Please check your connection and try again.');
+        setServerError('Unable to sign in. Check your connection and try again.');
       }
     }
   };
@@ -89,52 +89,44 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.container}>
-            <View style={styles.header}>
-              <View style={styles.logoHalo}>
-                <Image
-                  source={require('../../assets/dm3-exec-logo.png')}
-                  style={styles.logoImage}
-                  accessibilityLabel="DM3 Exec Logo"
-                />
-              </View>
-              <Text style={styles.title}>DM3 Exec</Text>
+            <View style={styles.brandHeader}>
+              <Image
+                source={require('../../assets/dm3-exec-logo.png')}
+                style={styles.logoImage}
+                accessibilityLabel="DM3 Exec"
+              />
+              <Text style={styles.title}>Sign in to DM3 Exec</Text>
               <Text style={styles.subtitle}>
-                Executive analytics & oversight for DM3 clinic leaders
+                Enter your clinic account number and administrator credentials.
               </Text>
             </View>
 
-            <View style={[styles.card, shadows.elevated]}>
-              <Text style={styles.cardHeading}>Sign In</Text>
-
+            <View style={styles.formCard}>
               {serverError ? (
                 <View style={styles.errorBanner}>
-                  <Ionicons name="alert-circle" size={18} color={colors.danger} />
                   <Text style={styles.errorBannerText}>{serverError}</Text>
                 </View>
               ) : null}
 
               <View style={styles.field}>
-                <Text style={styles.label}>Business Account #</Text>
-                <View style={[styles.inputWrap, errors.account && styles.inputError]}>
-                  <Ionicons name="business-outline" size={18} color={colors.textMuted} />
-                  <Controller
-                    control={control}
-                    name="account"
-                    render={({ field: { onChange, onBlur, value } }) => (
-                      <TextInput
-                        style={styles.input}
-                        placeholder="e.g. 2"
-                        placeholderTextColor={colors.textMuted}
-                        keyboardType="number-pad"
-                        autoCapitalize="none"
-                        value={value}
-                        onChangeText={onChange}
-                        onBlur={onBlur}
-                        editable={!isSubmitting}
-                      />
-                    )}
-                  />
-                </View>
+                <Text style={styles.label}>Account number</Text>
+                <Controller
+                  control={control}
+                  name="account"
+                  render={({ field: { onChange, onBlur, value } }) => (
+                    <TextInput
+                      style={[styles.input, errors.account && styles.inputError]}
+                      placeholder="e.g. 2"
+                      placeholderTextColor={colors.textMuted}
+                      keyboardType="number-pad"
+                      autoCapitalize="none"
+                      value={value}
+                      onChangeText={onChange}
+                      onBlur={onBlur}
+                      editable={!isSubmitting}
+                    />
+                  )}
+                />
                 {errors.account ? (
                   <Text style={styles.fieldError}>{errors.account.message}</Text>
                 ) : null}
@@ -142,26 +134,23 @@ export default function LoginScreen() {
 
               <View style={styles.field}>
                 <Text style={styles.label}>Username</Text>
-                <View style={[styles.inputWrap, errors.username && styles.inputError]}>
-                  <Ionicons name="person-outline" size={18} color={colors.textMuted} />
-                  <Controller
-                    control={control}
-                    name="username"
-                    render={({ field: { onChange, onBlur, value } }) => (
-                      <TextInput
-                        style={styles.input}
-                        placeholder="Admin or owner username"
-                        placeholderTextColor={colors.textMuted}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        value={value}
-                        onChangeText={onChange}
-                        onBlur={onBlur}
-                        editable={!isSubmitting}
-                      />
-                    )}
-                  />
-                </View>
+                <Controller
+                  control={control}
+                  name="username"
+                  render={({ field: { onChange, onBlur, value } }) => (
+                    <TextInput
+                      style={[styles.input, errors.username && styles.inputError]}
+                      placeholder="name@clinic.com"
+                      placeholderTextColor={colors.textMuted}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      value={value}
+                      onChangeText={onChange}
+                      onBlur={onBlur}
+                      editable={!isSubmitting}
+                    />
+                  )}
+                />
                 {errors.username ? (
                   <Text style={styles.fieldError}>{errors.username.message}</Text>
                 ) : null}
@@ -169,15 +158,14 @@ export default function LoginScreen() {
 
               <View style={styles.field}>
                 <Text style={styles.label}>Password</Text>
-                <View style={[styles.inputWrap, errors.password && styles.inputError]}>
-                  <Ionicons name="lock-closed-outline" size={18} color={colors.textMuted} />
+                <View style={[styles.passwordWrap, errors.password && styles.inputError]}>
                   <Controller
                     control={control}
                     name="password"
                     render={({ field: { onChange, onBlur, value } }) => (
                       <TextInput
-                        style={styles.input}
-                        placeholder="Enter your password"
+                        style={styles.passwordInput}
+                        placeholder="Password"
                         placeholderTextColor={colors.textMuted}
                         secureTextEntry={!showPassword}
                         autoCapitalize="none"
@@ -189,14 +177,11 @@ export default function LoginScreen() {
                       />
                     )}
                   />
-                  <Pressable
-                    onPress={() => setShowPassword((prev) => !prev)}
-                    hitSlop={8}
-                  >
+                  <Pressable onPress={() => setShowPassword((prev) => !prev)} hitSlop={8}>
                     <Ionicons
                       name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                      size={20}
-                      color={colors.textSecondary}
+                      size={18}
+                      color={colors.textMuted}
                     />
                   </Pressable>
                 </View>
@@ -209,7 +194,7 @@ export default function LoginScreen() {
                 style={({ pressed }) => [
                   styles.submitBtn,
                   isSubmitting && styles.submitBtnDisabled,
-                  pressed && !isSubmitting && { opacity: 0.9 },
+                  pressed && !isSubmitting && { opacity: 0.85 },
                 ]}
                 onPress={() => void handleSubmit(onSubmit)()}
                 disabled={isSubmitting}
@@ -217,20 +202,14 @@ export default function LoginScreen() {
                 {isSubmitting ? (
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
-                  <>
-                    <Text style={styles.submitBtnText}>Sign In</Text>
-                    <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
-                  </>
+                  <Text style={styles.submitBtnText}>Continue</Text>
                 )}
               </Pressable>
             </View>
 
-            <View style={styles.footerNotice}>
-              <Ionicons name="shield-checkmark-outline" size={14} color={colors.primaryLight} />
-              <Text style={styles.footerText}>
-                HIPAA Encrypted · Tenant-Isolated Executive Access
-              </Text>
-            </View>
+            <Text style={styles.footerText}>
+              DM3 System · Administrator & owner access only
+            </Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -241,7 +220,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.background,
   },
   flex: {
     flex: 1,
@@ -253,122 +232,109 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    maxWidth: 420,
+    maxWidth: 400,
     alignSelf: 'center',
     gap: spacing.xl,
   },
-  header: {
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  logoHalo: {
-    padding: 5,
-    borderRadius: 26,
-    backgroundColor: 'rgba(20, 184, 166, 0.18)',
-    borderWidth: 1,
-    borderColor: 'rgba(20, 184, 166, 0.35)',
-    marginBottom: spacing.xs,
+  brandHeader: {
+    gap: spacing.sm,
   },
   logoImage: {
-    width: 78,
-    height: 78,
-    borderRadius: 21,
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    marginBottom: 4,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: '700',
+    color: colors.textPrimary,
     letterSpacing: -0.5,
   },
   subtitle: {
     ...typography.body,
-    fontSize: 14,
-    color: colors.navyMuted,
-    textAlign: 'center',
+    color: colors.textSecondary,
   },
-  card: {
+  formCard: {
     backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
     gap: spacing.md,
   },
-  cardHeading: {
-    ...typography.heading,
-    fontSize: 19,
-    color: colors.textPrimary,
-    marginBottom: 2,
-  },
   errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
     backgroundColor: colors.dangerSoft,
+    borderWidth: 1,
+    borderColor: '#FECACA',
     borderRadius: radius.md,
     padding: spacing.md,
   },
   errorBannerText: {
     ...typography.caption,
     color: colors.danger,
-    flex: 1,
     fontWeight: '600',
   },
   field: {
     gap: 6,
   },
   label: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    fontWeight: '700',
-  },
-  inputWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceMuted,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 11,
-  },
-  inputError: {
-    borderColor: colors.danger,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textPrimary,
   },
   input: {
+    borderWidth: 1,
+    borderColor: '#D6D6D0',
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    fontSize: 15,
+    color: colors.textPrimary,
+  },
+  passwordWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#D6D6D0',
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    gap: spacing.sm,
+  },
+  passwordInput: {
     flex: 1,
     fontSize: 15,
     color: colors.textPrimary,
+  },
+  inputError: {
+    borderColor: colors.danger,
   },
   fieldError: {
     ...typography.caption,
     color: colors.danger,
   },
   submitBtn: {
-    marginTop: spacing.sm,
-    backgroundColor: colors.primary,
+    marginTop: spacing.xs,
+    backgroundColor: colors.textPrimary,
     borderRadius: radius.md,
-    paddingVertical: 15,
-    flexDirection: 'row',
+    paddingVertical: 13,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm,
   },
   submitBtnDisabled: {
-    opacity: 0.7,
+    opacity: 0.65,
   },
   submitBtnText: {
     color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  footerNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
+    fontSize: 15,
+    fontWeight: '600',
   },
   footerText: {
     ...typography.caption,
-    color: colors.navyMuted,
+    color: colors.textMuted,
+    textAlign: 'center',
   },
 });

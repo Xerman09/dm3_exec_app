@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAuthStore } from '@/store/authStore';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 interface TenantHeaderProps {
   title: string;
@@ -10,8 +10,8 @@ interface TenantHeaderProps {
 }
 
 /**
- * Simple, Minimal Executive Header
- * Compact single-row layout: Logo + Title + subtle clinic badge, with a clean lock icon on the right.
+ * Minimal Editorial Top Bar
+ * Hairline border, crisp typography, quiet tenant identifier, bare lock action.
  */
 export function TenantHeader({ title }: TenantHeaderProps) {
   const business = useAuthStore((s) => s.business);
@@ -31,15 +31,15 @@ export function TenantHeader({ title }: TenantHeaderProps) {
               {title}
             </Text>
             <Text style={styles.meta} numberOfLines={1}>
-              {business?.name ?? 'DM3'} · #{business?.acc_no ?? '—'}
+              {business?.name ?? 'DM3'} / #{business?.acc_no ?? '—'}
             </Text>
           </View>
         </View>
 
         <Pressable
-          style={({ pressed }) => [styles.lockBtn, pressed && { opacity: 0.6 }]}
+          style={({ pressed }) => [styles.lockBtn, pressed && { opacity: 0.5 }]}
           onPress={lockApp}
-          hitSlop={8}
+          hitSlop={10}
           accessibilityLabel="Lock session"
         >
           <Ionicons name="lock-closed-outline" size={18} color={colors.textSecondary} />
@@ -57,13 +57,13 @@ const styles = StyleSheet.create({
   },
   inner: {
     width: '100%',
-    maxWidth: 760,
+    maxWidth: 740,
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingVertical: 12,
+    paddingVertical: 11,
     gap: spacing.md,
   },
   left: {
@@ -73,31 +73,26 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   logo: {
-    width: 34,
-    height: 34,
-    borderRadius: 9,
+    width: 30,
+    height: 30,
+    borderRadius: 7,
   },
   textWrap: {
     flex: 1,
-    gap: 1,
   },
   title: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '700',
     color: colors.textPrimary,
     letterSpacing: -0.3,
   },
   meta: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '500',
     color: colors.textMuted,
+    marginTop: 1,
   },
   lockBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.full,
-    backgroundColor: colors.surfaceMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: 6,
   },
 });

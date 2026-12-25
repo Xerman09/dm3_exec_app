@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, shadows, spacing, typography } from '@/theme/tokens';
+import { colors, radius, spacing } from '@/theme/tokens';
 
 interface SwoBreakdownCardProps {
   signed: number;
@@ -16,28 +16,25 @@ export function SwoBreakdownCard({ signed, unsigned, others, total }: SwoBreakdo
   const othersPct = Math.max(0, 100 - signedPct - unsignedPct);
 
   return (
-    <View style={[styles.card, shadows.card]}>
+    <View style={styles.card}>
       <View style={styles.headerRow}>
-        <View>
-          <Text style={styles.title}>SWO Compliance Status</Text>
-          <Text style={styles.sub}>{total.toLocaleString()} total orders in range</Text>
-        </View>
-        <View style={styles.ratePill}>
-          <Text style={styles.rateBadge}>{total > 0 ? `${signedPct}% Signed` : 'No SWOs'}</Text>
-        </View>
+        <Text style={styles.title}>SWO Compliance</Text>
+        <Text style={styles.rateText}>
+          {total > 0 ? `${signedPct}% signed` : 'No orders'}
+        </Text>
       </View>
 
       <View style={styles.barTrack}>
         {total > 0 ? (
           <>
             {signed > 0 ? (
-              <View style={[styles.barSeg, { flex: signed, backgroundColor: colors.success }]} />
+              <View style={[styles.barSeg, { flex: signed, backgroundColor: colors.primary }]} />
             ) : null}
             {unsigned > 0 ? (
               <View style={[styles.barSeg, { flex: unsigned, backgroundColor: colors.warning }]} />
             ) : null}
             {others > 0 ? (
-              <View style={[styles.barSeg, { flex: others, backgroundColor: colors.info }]} />
+              <View style={[styles.barSeg, { flex: others, backgroundColor: '#A3A39E' }]} />
             ) : null}
           </>
         ) : (
@@ -47,21 +44,23 @@ export function SwoBreakdownCard({ signed, unsigned, others, total }: SwoBreakdo
 
       <View style={styles.legendRow}>
         <View style={styles.legendItem}>
-          <View style={[styles.dot, { backgroundColor: colors.success }]} />
-          <Text style={styles.legendText}>Signed ({signed.toLocaleString()})</Text>
+          <View style={[styles.dot, { backgroundColor: colors.primary }]} />
+          <Text style={styles.legendText}>Signed {signed.toLocaleString()}</Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.dot, { backgroundColor: colors.warning }]} />
           <Text style={styles.legendText}>
-            Unsigned ({unsigned.toLocaleString()} · {total > 0 ? `${unsignedPct}%` : '0%'})
+            Unsigned {unsigned.toLocaleString()} ({total > 0 ? `${unsignedPct}%` : '0%'})
           </Text>
         </View>
-        <View style={styles.legendItem}>
-          <View style={[styles.dot, { backgroundColor: colors.info }]} />
-          <Text style={styles.legendText}>
-            Others ({others.toLocaleString()} · {total > 0 ? `${othersPct}%` : '0%'})
-          </Text>
-        </View>
+        {others > 0 ? (
+          <View style={styles.legendItem}>
+            <View style={[styles.dot, { backgroundColor: '#A3A39E' }]} />
+            <Text style={styles.legendText}>
+              Other {others.toLocaleString()} ({othersPct}%)
+            </Text>
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -79,33 +78,24 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
+    alignItems: 'baseline',
   },
   title: {
-    ...typography.heading,
+    fontSize: 14,
+    fontWeight: '600',
     color: colors.textPrimary,
+    letterSpacing: -0.2,
   },
-  sub: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginTop: 2,
-  },
-  ratePill: {
-    backgroundColor: colors.primarySoft,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    borderRadius: radius.full,
-  },
-  rateBadge: {
-    ...typography.caption,
-    color: colors.primaryDark,
-    fontWeight: '700',
+  rateText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    fontVariant: ['tabular-nums'],
   },
   barTrack: {
     flexDirection: 'row',
-    height: 14,
-    borderRadius: radius.full,
+    height: 6,
+    borderRadius: 3,
     overflow: 'hidden',
     backgroundColor: colors.surfaceMuted,
     gap: 2,
@@ -124,13 +114,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   dot: {
-    width: 9,
-    height: 9,
+    width: 6,
+    height: 6,
     borderRadius: radius.full,
   },
   legendText: {
-    ...typography.caption,
+    fontSize: 12,
     color: colors.textSecondary,
-    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
   },
 });

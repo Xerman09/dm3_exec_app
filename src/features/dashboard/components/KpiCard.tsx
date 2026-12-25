@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, shadows, spacing } from '@/theme/tokens';
+import { colors, radius, spacing } from '@/theme/tokens';
 
 interface KpiCardProps {
   label: string;
@@ -13,22 +13,23 @@ interface KpiCardProps {
   onPress?: () => void;
 }
 
+/**
+ * Editorial Metric Cell
+ * Zero pastel icon blobs, zero heavy shadows — relies on crisp 1px hairlines,
+ * restrained typography, and tabular numerals.
+ */
 export function KpiCard({
   label,
   value,
   subtitle,
-  icon,
-  accentColor = colors.primary,
-  softBg = colors.primarySoft,
+  accentColor,
   onPress,
 }: KpiCardProps) {
+  const isAlert = accentColor === colors.danger;
+
   return (
     <Pressable
-      style={({ pressed }) => [
-        styles.card,
-        shadows.card,
-        pressed && onPress && styles.cardPressed,
-      ]}
+      style={({ pressed }) => [styles.card, pressed && onPress && styles.cardPressed]}
       onPress={onPress}
       disabled={!onPress}
     >
@@ -36,23 +37,20 @@ export function KpiCard({
         <Text style={styles.label} numberOfLines={1}>
           {label}
         </Text>
-        <View style={[styles.iconCircle, { backgroundColor: softBg }]}>
-          <Ionicons name={icon} size={17} color={accentColor} />
-        </View>
-      </View>
-
-      <Text style={styles.value} numberOfLines={1}>
-        {value}
-      </Text>
-
-      <View style={styles.bottomRow}>
-        <Text style={styles.subtitle} numberOfLines={1}>
-          {subtitle ?? ''}
-        </Text>
         {onPress ? (
           <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
         ) : null}
       </View>
+
+      <Text style={[styles.value, isAlert && { color: colors.danger }]} numberOfLines={1}>
+        {value}
+      </Text>
+
+      {subtitle ? (
+        <Text style={styles.subtitle} numberOfLines={1}>
+          {subtitle}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -66,12 +64,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.lg,
-    justifyContent: 'space-between',
-    gap: 10,
+    gap: 6,
   },
   cardPressed: {
-    opacity: 0.88,
-    transform: [{ scale: 0.985 }],
+    backgroundColor: colors.surfaceMuted,
   },
   topRow: {
     flexDirection: 'row',
@@ -80,39 +76,23 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   label: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '500',
     color: colors.textSecondary,
     flex: 1,
   },
-  iconCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   value: {
-    fontSize: 30,
-    fontWeight: '800',
-    lineHeight: 34,
-    letterSpacing: -0.6,
+    fontSize: 28,
+    fontWeight: '700',
+    lineHeight: 32,
+    letterSpacing: -0.7,
     color: colors.textPrimary,
     fontVariant: ['tabular-nums'],
-  },
-  bottomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.xs,
-    paddingTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: colors.surfaceMuted,
+    marginTop: 2,
   },
   subtitle: {
     fontSize: 12,
-    fontWeight: '500',
+    fontWeight: '400',
     color: colors.textMuted,
-    flex: 1,
   },
 });

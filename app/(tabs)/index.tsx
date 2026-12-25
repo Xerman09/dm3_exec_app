@@ -24,14 +24,14 @@ import { ActivityTrendCard } from '@/features/dashboard/components/ActivityTrend
 import { KpiCard } from '@/features/dashboard/components/KpiCard';
 import { SwoBreakdownCard } from '@/features/dashboard/components/SwoBreakdownCard';
 import { type DatePresetKey, getDatePresets } from '@/features/dashboard/datePresets';
-import { colors, radius, shadows, spacing, typography } from '@/theme/tokens';
+import { colors, radius, spacing, typography } from '@/theme/tokens';
 import { formatCompactNumber } from '@/utils/formatters';
 
-const SEVERITY_COLORS: Record<ActionItem['severity'], { bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap }> = {
-  danger: { bg: colors.dangerSoft, fg: colors.danger, icon: 'alert-circle' },
-  warning: { bg: colors.warningSoft, fg: colors.warning, icon: 'time' },
-  info: { bg: colors.infoSoft, fg: colors.info, icon: 'chatbox-ellipses' },
-  ok: { bg: colors.successSoft, fg: colors.success, icon: 'checkmark-circle' },
+const DOT_COLORS: Record<ActionItem['severity'], string> = {
+  danger: colors.danger,
+  warning: colors.warning,
+  info: colors.info,
+  ok: colors.success,
 };
 
 export default function DashboardTab() {
@@ -86,7 +86,7 @@ export default function DashboardTab() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <TenantHeader title="Executive Dashboard" subtitle="Real-time clinic KPIs & action alerts" />
+      <TenantHeader title="Overview" />
 
       <ScrollView
         style={styles.scroll}
@@ -95,12 +95,12 @@ export default function DashboardTab() {
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={handleRefresh}
-            tintColor={colors.primary}
+            tintColor={colors.textPrimary}
           />
         }
       >
         <View style={styles.inner}>
-          {/* Date Range Preset Chips */}
+          {/* Restrained Date Range Filter Bar */}
           <ScrollView
             horizontal
             style={styles.presetScroll}
@@ -123,20 +123,18 @@ export default function DashboardTab() {
             })}
           </ScrollView>
 
-          {/* Loading / Error State */}
           {summaryQuery.isLoading ? (
             <View style={styles.centerBox}>
-              <ActivityIndicator size="large" color={colors.primary} />
-              <Text style={styles.loadingText}>Loading clinic KPIs…</Text>
+              <ActivityIndicator size="small" color={colors.textPrimary} />
+              <Text style={styles.loadingText}>Loading clinic metrics…</Text>
             </View>
           ) : summaryQuery.isError ? (
-            <View style={[styles.errorCard, shadows.card]}>
-              <Ionicons name="cloud-offline-outline" size={28} color={colors.danger} />
-              <Text style={styles.errorTitle}>Unable to load dashboard</Text>
+            <View style={styles.errorCard}>
+              <Text style={styles.errorTitle}>Unable to load overview</Text>
               <Text style={styles.errorDesc}>
                 {summaryQuery.error instanceof Error
                   ? summaryQuery.error.message
-                  : 'Please check your connection and try again.'}
+                  : 'Check your connection and try again.'}
               </Text>
               <Pressable style={styles.retryBtn} onPress={handleRefresh}>
                 <Text style={styles.retryBtnText}>Retry</Text>
@@ -144,89 +142,88 @@ export default function DashboardTab() {
             </View>
           ) : summary ? (
             <>
-              {/* Featured Dark Executive Billing Hero Card */}
+              {/* Lead Architectural Billing Completion Card */}
               <Pressable
-                style={({ pressed }) => [
-                  styles.heroCard,
-                  shadows.elevated,
-                  pressed && { opacity: 0.94 },
-                ]}
+                style={({ pressed }) => [styles.leadCard, pressed && styles.cardPressed]}
                 onPress={() => router.push('/(tabs)/billing')}
               >
-                <View style={styles.heroTop}>
+                <View style={styles.leadHeader}>
                   <View>
-                    <Text style={styles.heroKicker}>BILLING COMPLETION</Text>
-                    <Text style={styles.heroPeriod}>
+                    <Text style={styles.leadLabel}>Billing completion</Text>
+                    <Text style={styles.leadPeriod}>
                       {summary.billing_snapshot.period_start && summary.billing_snapshot.period_end
-                        ? `${summary.billing_snapshot.period_start} → ${summary.billing_snapshot.period_end}`
-                        : 'All Time'}
+                        ? `${summary.billing_snapshot.period_start} – ${summary.billing_snapshot.period_end}`
+                        : 'All time'}
                     </Text>
                   </View>
-                  <View style={styles.heroCta}>
-                    <Text style={styles.heroCtaText}>Analytics</Text>
-                    <Ionicons name="arrow-forward" size={14} color={colors.primaryLight} />
+                  <View style={styles.leadLink}>
+                    <Text style={styles.leadLinkText}>Details</Text>
+                    <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} />
                   </View>
                 </View>
 
-                <View style={styles.heroRateRow}>
-                  <Text style={styles.heroRate}>{summary.billing_snapshot.billing_rate_pct}%</Text>
-                  <Text style={styles.heroRateSub}>of delivered orders billed</Text>
+                <View style={styles.leadRateRow}>
+                  <Text style={styles.leadRate}>
+                    {summary.billing_snapshot.billing_rate_pct}%
+                  </Text>
+                  <Text style={styles.leadRateSub}>of delivered orders billed</Text>
                 </View>
 
-                <View style={styles.heroProgressTrack}>
-                  <View style={[styles.heroProgressFill, { width: `${billingPct}%` }]} />
+                <View style={styles.progressTrack}>
+                  <View style={[styles.progressFill, { width: `${billingPct}%` }]} />
                 </View>
 
-                <View style={styles.heroStatsRow}>
-                  <View style={styles.heroStat}>
-                    <Text style={styles.heroStatVal}>
+                <View style={styles.ledgerRow}>
+                  <View style={styles.ledgerCell}>
+                    <Text style={styles.ledgerVal}>
                       {summary.billing_snapshot.delivered_billed.toLocaleString()}
                     </Text>
-                    <Text style={styles.heroStatLbl}>Billed</Text>
+                    <Text style={styles.ledgerLbl}>Billed</Text>
                   </View>
-                  <View style={styles.heroDivider} />
-                  <View style={styles.heroStat}>
-                    <Text style={[styles.heroStatVal, { color: '#FBBF24' }]}>
+                  <View style={styles.ledgerDivider} />
+                  <View style={styles.ledgerCell}>
+                    <Text
+                      style={[
+                        styles.ledgerVal,
+                        summary.billing_snapshot.delivered_unbilled > 0 && {
+                          color: colors.warning,
+                        },
+                      ]}
+                    >
                       {summary.billing_snapshot.delivered_unbilled.toLocaleString()}
                     </Text>
-                    <Text style={styles.heroStatLbl}>Unbilled</Text>
+                    <Text style={styles.ledgerLbl}>Unbilled</Text>
                   </View>
-                  <View style={styles.heroDivider} />
-                  <View style={styles.heroStat}>
-                    <Text style={styles.heroStatVal}>
+                  <View style={styles.ledgerDivider} />
+                  <View style={styles.ledgerCell}>
+                    <Text style={styles.ledgerVal}>
                       {summary.billing_snapshot.delivered_total.toLocaleString()}
                     </Text>
-                    <Text style={styles.heroStatLbl}>Delivered</Text>
+                    <Text style={styles.ledgerLbl}>Delivered</Text>
                   </View>
                 </View>
               </Pressable>
 
-              {/* 2x2 KPI Grid */}
+              {/* 2x2 Minimal Metric Grid */}
               <View style={styles.kpiGrid}>
                 <KpiCard
-                  label="Active Patients"
+                  label="Active patients"
                   value={formatCompactNumber(summary.total_patients)}
                   subtitle={`${summary.total_patients.toLocaleString()} total`}
                   icon="people"
-                  accentColor={colors.primary}
-                  softBg={colors.primarySoft}
                   onPress={() => router.push('/(tabs)/reports')}
                 />
                 <KpiCard
-                  label="Referring Doctors"
+                  label="Doctors"
                   value={formatCompactNumber(summary.total_doctors)}
-                  subtitle="Active network"
+                  subtitle="Referring providers"
                   icon="medkit"
-                  accentColor={colors.info}
-                  softBg={colors.infoSoft}
                 />
                 <KpiCard
-                  label="Pending Deliveries"
+                  label="Pending deliveries"
                   value={summary.delivery.pending.toLocaleString()}
                   subtitle={`${summary.delivery.delivered.toLocaleString()} delivered`}
                   icon="cube"
-                  accentColor={colors.warning}
-                  softBg={colors.warningSoft}
                   onPress={() => router.push('/(tabs)/operations')}
                 />
                 <KpiCard
@@ -234,8 +231,7 @@ export default function DashboardTab() {
                   value={summary.swo.unsigned.toLocaleString()}
                   subtitle={`${summary.swo.signed.toLocaleString()} signed`}
                   icon="document-text"
-                  accentColor={summary.swo.unsigned > 0 ? colors.danger : colors.success}
-                  softBg={summary.swo.unsigned > 0 ? colors.dangerSoft : colors.successSoft}
+                  accentColor={summary.swo.unsigned > 0 ? colors.danger : undefined}
                   onPress={() => router.push('/(tabs)/operations')}
                 />
               </View>
@@ -252,47 +248,32 @@ export default function DashboardTab() {
             </>
           ) : null}
 
-          {/* Action Required */}
-          <View style={[styles.card, shadows.card]}>
-            <View style={styles.cardHeaderRow}>
-              <Text style={styles.sectionHeading}>Action Required</Text>
-              <Ionicons name="notifications-outline" size={18} color={colors.textMuted} />
-            </View>
+          {/* Action Required Ledger */}
+          <View style={styles.card}>
+            <Text style={styles.sectionHeading}>Attention needed</Text>
             {actionItemsQuery.data && actionItemsQuery.data.length > 0 ? (
-              actionItemsQuery.data.map((item) => {
-                const sev = SEVERITY_COLORS[item.severity];
-                return (
-                  <Pressable
-                    key={item.key}
-                    style={({ pressed }) => [styles.actionRow, pressed && { opacity: 0.7 }]}
-                    onPress={() => navigateToTarget(item.target)}
-                  >
-                    <View style={[styles.actionIcon, { backgroundColor: sev.bg }]}>
-                      <Ionicons name={sev.icon} size={16} color={sev.fg} />
-                    </View>
-                    <Text style={styles.actionLabel}>{item.label}</Text>
-                    <View style={styles.actionRight}>
-                      <View style={[styles.countPill, { backgroundColor: sev.bg }]}>
-                        <Text style={[styles.countPillText, { color: sev.fg }]}>
-                          {item.count.toLocaleString()}
-                        </Text>
-                      </View>
-                      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-                    </View>
-                  </Pressable>
-                );
-              })
+              actionItemsQuery.data.map((item) => (
+                <Pressable
+                  key={item.key}
+                  style={({ pressed }) => [styles.actionRow, pressed && styles.cardPressed]}
+                  onPress={() => navigateToTarget(item.target)}
+                >
+                  <View
+                    style={[styles.statusDot, { backgroundColor: DOT_COLORS[item.severity] }]}
+                  />
+                  <Text style={styles.actionLabel}>{item.label}</Text>
+                  <Text style={styles.actionCount}>{item.count.toLocaleString()}</Text>
+                  <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+                </Pressable>
+              ))
             ) : (
-              <Text style={styles.emptyText}>No urgent items right now.</Text>
+              <Text style={styles.emptyText}>No open items.</Text>
             )}
           </View>
 
           {/* Announcements */}
-          <View style={[styles.card, shadows.card]}>
-            <View style={styles.cardHeaderRow}>
-              <Text style={styles.sectionHeading}>Announcements</Text>
-              <Ionicons name="megaphone-outline" size={18} color={colors.textMuted} />
-            </View>
+          <View style={styles.card}>
+            <Text style={styles.sectionHeading}>Announcements</Text>
             {announcementsQuery.data && announcementsQuery.data.length > 0 ? (
               announcementsQuery.data.map((ann) => (
                 <View key={ann.id} style={styles.annItem}>
@@ -308,7 +289,7 @@ export default function DashboardTab() {
                 </View>
               ))
             ) : (
-              <Text style={styles.emptyText}>No active announcements for your business.</Text>
+              <Text style={styles.emptyText}>No active announcements.</Text>
             )}
           </View>
         </View>
@@ -332,32 +313,32 @@ const styles = StyleSheet.create({
   },
   inner: {
     width: '100%',
-    maxWidth: 760,
+    maxWidth: 740,
     alignSelf: 'center',
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   presetScroll: {
     flexGrow: 0,
     flexShrink: 0,
   },
   presetRow: {
-    gap: spacing.sm,
+    gap: 6,
     alignItems: 'center',
   },
   presetChip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: 8,
-    borderRadius: radius.full,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radius.md,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
   presetChipActive: {
-    backgroundColor: colors.navy,
-    borderColor: colors.navy,
+    backgroundColor: colors.textPrimary,
+    borderColor: colors.textPrimary,
   },
   presetText: {
-    ...typography.caption,
+    fontSize: 12,
     color: colors.textSecondary,
     fontWeight: '600',
   },
@@ -370,14 +351,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   loadingText: {
-    ...typography.body,
+    ...typography.caption,
     color: colors.textSecondary,
   },
   errorCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.dangerSoft,
+    borderColor: colors.border,
     padding: spacing.xl,
     alignItems: 'center',
     gap: spacing.sm,
@@ -393,105 +374,105 @@ const styles = StyleSheet.create({
   },
   retryBtn: {
     marginTop: spacing.xs,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.textPrimary,
     paddingHorizontal: spacing.xl,
-    paddingVertical: 10,
+    paddingVertical: 9,
     borderRadius: radius.md,
   },
   retryBtnText: {
     color: '#FFFFFF',
+    fontSize: 13,
     fontWeight: '600',
   },
-  heroCard: {
-    backgroundColor: colors.navy,
-    borderRadius: radius.xl,
+  leadCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: spacing.lg,
     gap: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.navyBorder,
   },
-  heroTop: {
+  cardPressed: {
+    backgroundColor: colors.surfaceMuted,
+  },
+  leadHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
-  heroKicker: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    color: colors.primaryLight,
+  leadLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    letterSpacing: -0.2,
   },
-  heroPeriod: {
-    ...typography.caption,
-    color: colors.navyMuted,
+  leadPeriod: {
+    fontSize: 12,
+    color: colors.textMuted,
     marginTop: 2,
   },
-  heroCta: {
+  leadLink: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: colors.navyElevated,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 5,
-    borderRadius: radius.full,
+    gap: 2,
   },
-  heroCtaText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.primaryLight,
+  leadLinkText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textSecondary,
   },
-  heroRateRow: {
+  leadRateRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
     gap: spacing.sm,
   },
-  heroRate: {
+  leadRate: {
     fontSize: 38,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: -1,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    letterSpacing: -1.2,
     fontVariant: ['tabular-nums'],
   },
-  heroRateSub: {
-    ...typography.caption,
-    color: colors.navyMuted,
+  leadRateSub: {
+    fontSize: 13,
+    color: colors.textMuted,
   },
-  heroProgressTrack: {
-    height: 8,
-    borderRadius: radius.full,
-    backgroundColor: colors.navyElevated,
+  progressTrack: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.surfaceMuted,
     overflow: 'hidden',
   },
-  heroProgressFill: {
+  progressFill: {
     height: '100%',
-    borderRadius: radius.full,
-    backgroundColor: colors.primaryLight,
+    borderRadius: 3,
+    backgroundColor: colors.primary,
   },
-  heroStatsRow: {
+  ledgerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.navyElevated,
-    borderRadius: radius.md,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
-  heroStat: {
+  ledgerCell: {
     flex: 1,
     alignItems: 'center',
   },
-  heroDivider: {
+  ledgerDivider: {
     width: 1,
-    height: 26,
-    backgroundColor: colors.navyBorder,
+    height: 24,
+    backgroundColor: colors.border,
   },
-  heroStatVal: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#FFFFFF',
+  ledgerVal: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: colors.textPrimary,
     fontVariant: ['tabular-nums'],
   },
-  heroStatLbl: {
+  ledgerLbl: {
     fontSize: 11,
-    color: colors.navyMuted,
+    color: colors.textMuted,
     marginTop: 2,
   },
   kpiGrid: {
@@ -505,56 +486,40 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 2,
+    gap: spacing.xs,
   },
   sectionHeading: {
-    ...typography.heading,
+    fontSize: 14,
+    fontWeight: '600',
     color: colors.textPrimary,
+    letterSpacing: -0.2,
+    marginBottom: 4,
   },
   actionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
+    paddingVertical: 11,
     borderTopWidth: 1,
     borderTopColor: colors.surfaceMuted,
-    gap: spacing.sm,
+    gap: 10,
   },
-  actionIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: radius.full,
   },
   actionLabel: {
-    ...typography.body,
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textPrimary,
     flex: 1,
   },
-  actionRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  countPill: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-    minWidth: 34,
-    alignItems: 'center',
-  },
-  countPillText: {
-    ...typography.caption,
+  actionCount: {
+    fontSize: 14,
     fontWeight: '700',
+    color: colors.textPrimary,
     fontVariant: ['tabular-nums'],
+    marginRight: 2,
   },
   annItem: {
     paddingTop: spacing.sm,
@@ -569,22 +534,22 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   annTitle: {
-    ...typography.body,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '600',
     color: colors.textPrimary,
     flex: 1,
   },
   annDate: {
-    ...typography.caption,
+    fontSize: 11,
     color: colors.textMuted,
   },
   annBody: {
-    ...typography.caption,
+    fontSize: 13,
     color: colors.textSecondary,
     lineHeight: 18,
   },
   emptyText: {
-    ...typography.body,
+    fontSize: 13,
     color: colors.textMuted,
     paddingVertical: spacing.xs,
   },

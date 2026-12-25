@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, shadows, spacing, typography } from '@/theme/tokens';
+import { colors, radius, spacing } from '@/theme/tokens';
 
 interface TrendPoint {
   date: string;
@@ -17,20 +17,15 @@ export function ActivityTrendCard({ points }: ActivityTrendCardProps) {
   const totalWeek = points.reduce((sum, p) => sum + p.count, 0);
 
   return (
-    <View style={[styles.card, shadows.card]}>
+    <View style={styles.card}>
       <View style={styles.headerRow}>
-        <View>
-          <Text style={styles.title}>7-Day Delivery Activity</Text>
-          <Text style={styles.sub}>Daily order volume</Text>
-        </View>
-        <View style={styles.totalPill}>
-          <Text style={styles.totalText}>{totalWeek.toLocaleString()} orders</Text>
-        </View>
+        <Text style={styles.title}>7-Day Delivery Volume</Text>
+        <Text style={styles.totalText}>{totalWeek.toLocaleString()} orders</Text>
       </View>
 
       <View style={styles.chartRow}>
         {points.map((pt) => {
-          const heightPct = Math.max(10, Math.round((pt.count / maxCount) * 100));
+          const heightPct = pt.count > 0 ? Math.max(10, Math.round((pt.count / maxCount) * 100)) : 4;
           const isPeak = pt.count > 0 && pt.count === maxCount;
           return (
             <View key={pt.date} style={styles.barCol}>
@@ -42,9 +37,9 @@ export function ActivityTrendCard({ points }: ActivityTrendCardProps) {
                     {
                       height: `${heightPct}%`,
                       backgroundColor: isPeak
-                        ? colors.primaryLight
+                        ? colors.primary
                         : pt.count > 0
-                          ? colors.primary
+                          ? '#27272A'
                           : colors.border,
                     },
                   ]}
@@ -71,35 +66,25 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'baseline',
   },
   title: {
-    ...typography.heading,
+    fontSize: 14,
+    fontWeight: '600',
     color: colors.textPrimary,
-  },
-  sub: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginTop: 2,
-  },
-  totalPill: {
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    borderRadius: radius.full,
+    letterSpacing: -0.2,
   },
   totalText: {
-    ...typography.caption,
-    color: colors.textPrimary,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    fontVariant: ['tabular-nums'],
   },
   chartRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    height: 132,
+    height: 116,
     gap: spacing.xs,
     paddingTop: spacing.xs,
   },
@@ -112,32 +97,32 @@ const styles = StyleSheet.create({
   },
   barCount: {
     fontSize: 11,
-    fontWeight: '600',
-    color: colors.textSecondary,
+    fontWeight: '500',
+    color: colors.textMuted,
     fontVariant: ['tabular-nums'],
   },
   barCountPeak: {
-    color: colors.primaryDark,
-    fontWeight: '800',
+    color: colors.textPrimary,
+    fontWeight: '700',
   },
   barContainer: {
-    width: '62%',
+    width: '56%',
     flex: 1,
     justifyContent: 'flex-end',
     backgroundColor: colors.surfaceMuted,
-    borderRadius: radius.sm,
+    borderRadius: 4,
     overflow: 'hidden',
   },
   barFill: {
     width: '100%',
-    borderRadius: radius.sm,
+    borderRadius: 4,
   },
   barLabel: {
-    ...typography.caption,
+    fontSize: 11,
     color: colors.textMuted,
   },
   barLabelPeak: {
-    color: colors.primaryDark,
+    color: colors.textPrimary,
     fontWeight: '700',
   },
 });
