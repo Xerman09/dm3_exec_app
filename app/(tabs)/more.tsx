@@ -208,7 +208,7 @@ export default function MoreTab() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.surface,
   },
   content: {
     padding: spacing.lg,

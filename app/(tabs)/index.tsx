@@ -318,7 +318,7 @@ export default function DashboardTab() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.surface,
   },
   scroll: {
     flex: 1,
