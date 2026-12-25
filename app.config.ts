@@ -63,7 +63,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       bundler: 'metro',
       favicon: './assets/favicon.png',
     },
-    plugins: ['expo-router'],
+    plugins: [
+      'expo-router',
+      'expo-secure-store',
+      [
+        'expo-local-authentication',
+        {
+          faceIDPermission: 'Allow DM3 Exec to use Face ID to protect clinic executive data.',
+        },
+      ],
+    ],
     experiments: {
       typedRoutes: true,
     },

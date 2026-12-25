@@ -1,7 +1,9 @@
-import { create, type AxiosError } from 'axios';
+import { create, type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 import { env } from '@/config/env';
+import { useAuthStore } from '@/store/authStore';
 import type { ApiErrorPayload, ApiResponse } from '@/types/api';
+import { tokenStorage } from '@/utils/secureStorage';
 
 export class ApiClientError extends Error {
   public readonly status: number;
@@ -17,6 +19,17 @@ export class ApiClientError extends Error {
   }
 }
 
+interface RetryableRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
+
+interface RefreshResponseData {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+  token_type: 'Bearer';
+}
+
 export const apiClient = create({
   baseURL: env.apiBaseUrl,
   timeout: 15000,
@@ -26,16 +39,86 @@ export const apiClient = create({
   },
 });
 
+const refreshClient = create({
+  baseURL: env.apiBaseUrl,
+  timeout: 15000,
+  headers: {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+  },
+});
+
+let refreshPromise: Promise<string> | null = null;
+
+async function performTokenRefresh(): Promise<string> {
+  const refreshToken = await tokenStorage.getRefreshToken();
+  if (!refreshToken) {
+    throw new Error('Missing refresh token');
+  }
+
+  const res = await refreshClient.post<ApiResponse<RefreshResponseData>>('/auth/refresh', {
+    refresh_token: refreshToken,
+  });
+
+  const data = res.data?.data;
+  if (!res.data?.success || !data?.access_token || !data?.refresh_token) {
+    throw new Error('Invalid refresh response');
+  }
+
+  await tokenStorage.saveTokens(data.access_token, data.refresh_token);
+  return data.access_token;
+}
+
 /**
- * Normalize Axios errors into a predictable ApiClientError.
- * Phase 2 will attach Bearer JWT and single-flight refresh interceptors here.
+ * Attach Bearer JWT & Device ID on every outgoing request.
+ */
+apiClient.interceptors.request.use(async (config) => {
+  const [accessToken, deviceId] = await Promise.all([
+    tokenStorage.getAccessToken(),
+    tokenStorage.getOrCreateDeviceId(),
+  ]);
+
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+  config.headers['X-Device-Id'] = deviceId;
+
+  return config;
+});
+
+/**
+ * Single-flight 401 token refresh + standardized ApiClientError normalization.
  */
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<ApiResponse<unknown>>) => {
+  async (error: AxiosError<ApiResponse<unknown>>) => {
+    const originalRequest = error.config as RetryableRequestConfig | undefined;
     const status = error.response?.status ?? 0;
-    const serverError = error.response?.data?.error;
+    const url = originalRequest?.url ?? '';
 
+    const isAuthEndpoint =
+      url.includes('/auth/login') ||
+      url.includes('/auth/mfa/verify') ||
+      url.includes('/auth/refresh');
+
+    if (status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint) {
+      originalRequest._retry = true;
+
+      try {
+        if (!refreshPromise) {
+          refreshPromise = performTokenRefresh().finally(() => {
+            refreshPromise = null;
+          });
+        }
+        const newAccessToken = await refreshPromise;
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+        return apiClient(originalRequest);
+      } catch {
+        await useAuthStore.getState().clearSession();
+      }
+    }
+
+    const serverError = error.response?.data?.error;
     if (serverError) {
       return Promise.reject(new ApiClientError(status, serverError));
     }

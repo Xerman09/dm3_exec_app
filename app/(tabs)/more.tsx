@@ -1,0 +1,251 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { logoutApi } from '@/api/auth';
+import { TenantHeader } from '@/components/TenantHeader';
+import { useBiometrics } from '@/hooks/useBiometrics';
+import { useAuthStore } from '@/store/authStore';
+import { colors, radius, spacing, typography } from '@/theme/tokens';
+
+export default function MoreTab() {
+  const user = useAuthStore((s) => s.user);
+  const business = useAuthStore((s) => s.business);
+  const biometricEnabled = useAuthStore((s) => s.biometricEnabled);
+  const idleTimeoutMinutes = useAuthStore((s) => s.idleTimeoutMinutes);
+  const setBiometricEnabled = useAuthStore((s) => s.setBiometricEnabled);
+  const lockApp = useAuthStore((s) => s.lockApp);
+  const clearSession = useAuthStore((s) => s.clearSession);
+
+  const { isAvailable: biometricsAvailable, authenticate } = useBiometrics();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleToggleBiometrics = async (nextValue: boolean) => {
+    if (nextValue) {
+      const ok = await authenticate('Confirm biometrics to enable app lock');
+      if (!ok) return;
+    }
+    await setBiometricEnabled(nextValue);
+  };
+
+  const handleSignOut = (allDevices: boolean) => {
+    Alert.alert(
+      allDevices ? 'Sign Out All Devices' : 'Sign Out',
+      allDevices
+        ? 'This will revoke all active DM3 Exec mobile sessions for your account.'
+        : 'Are you sure you want to sign out of DM3 Exec?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: allDevices ? 'Sign Out All' : 'Sign Out',
+          style: 'destructive',
+          onPress: async () => {
+            setSigningOut(true);
+            await logoutApi(allDevices);
+            await clearSession();
+            setSigningOut(false);
+          },
+        },
+      ],
+    );
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <TenantHeader title="More & Security" subtitle="Business profile, HIPAA controls, and session" />
+
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Business & Account</Text>
+          <View style={styles.row}>
+            <Text style={styles.rowLabel}>Clinic</Text>
+            <Text style={styles.rowValue}>{business?.name ?? '—'}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.rowLabel}>Account #</Text>
+            <Text style={styles.rowValue}>#{business?.acc_no ?? '—'}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.rowLabel}>Signed In As</Text>
+            <Text style={styles.rowValue}>{user?.username ?? '—'}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.rowLabel}>Role</Text>
+            <Text style={styles.rowValue}>{(user?.role ?? '—').toUpperCase()}</Text>
+          </View>
+          <View style={[styles.row, styles.rowLast]}>
+            <Text style={styles.rowLabel}>TOTP MFA</Text>
+            <Text
+              style={[
+                styles.rowValue,
+                { color: user?.totp_enabled ? colors.success : colors.warning },
+              ]}
+            >
+              {user?.totp_enabled ? 'Enabled' : 'Not Configured'}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>HIPAA Device Security</Text>
+
+          <View style={styles.switchRow}>
+            <View style={styles.switchTextWrap}>
+              <Text style={styles.switchTitle}>Biometric / PIN Lock</Text>
+              <Text style={styles.switchSub}>
+                {biometricsAvailable
+                  ? 'Require Face ID, Touch ID, or device passcode when returning to the app'
+                  : 'Biometric hardware not enrolled on this device'}
+              </Text>
+            </View>
+            <Switch
+              value={biometricEnabled}
+              onValueChange={handleToggleBiometrics}
+              disabled={!biometricsAvailable}
+              trackColor={{ false: colors.border, true: colors.primaryLight }}
+              thumbColor={biometricEnabled ? colors.primary : '#FFFFFF'}
+            />
+          </View>
+
+          <View style={[styles.row, styles.rowLast]}>
+            <Text style={styles.rowLabel}>Idle Auto-Lock</Text>
+            <Text style={styles.rowValue}>{idleTimeoutMinutes} minutes</Text>
+          </View>
+
+          <Pressable style={styles.secondaryAction} onPress={lockApp}>
+            <Ionicons name="lock-closed-outline" size={18} color={colors.primary} />
+            <Text style={styles.secondaryActionText}>Lock App Now</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Session</Text>
+          <Pressable
+            style={styles.dangerAction}
+            onPress={() => handleSignOut(false)}
+            disabled={signingOut}
+          >
+            <Ionicons name="log-out-outline" size={18} color={colors.danger} />
+            <Text style={styles.dangerActionText}>Sign Out</Text>
+          </Pressable>
+          <Pressable
+            style={styles.dangerActionOutline}
+            onPress={() => handleSignOut(true)}
+            disabled={signingOut}
+          >
+            <Ionicons name="phone-portrait-outline" size={18} color={colors.danger} />
+            <Text style={styles.dangerActionText}>Sign Out of All Devices</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    padding: spacing.lg,
+    gap: spacing.lg,
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    gap: spacing.sm,
+  },
+  sectionTitle: {
+    ...typography.caption,
+    color: colors.textMuted,
+    textTransform: 'uppercase',
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.surfaceMuted,
+  },
+  rowLast: {
+    borderBottomWidth: 0,
+  },
+  rowLabel: {
+    ...typography.body,
+    color: colors.textSecondary,
+  },
+  rowValue: {
+    ...typography.body,
+    color: colors.textPrimary,
+    fontWeight: '600',
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    paddingVertical: spacing.xs,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.surfaceMuted,
+  },
+  switchTextWrap: {
+    flex: 1,
+    gap: 2,
+  },
+  switchTitle: {
+    ...typography.body,
+    color: colors.textPrimary,
+    fontWeight: '600',
+  },
+  switchSub: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  secondaryAction: {
+    marginTop: spacing.xs,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  secondaryActionText: {
+    color: colors.primaryDark,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  dangerAction: {
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radius.md,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  dangerActionOutline: {
+    borderWidth: 1,
+    borderColor: colors.dangerSoft,
+    borderRadius: radius.md,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  dangerActionText: {
+    color: colors.danger,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+});
