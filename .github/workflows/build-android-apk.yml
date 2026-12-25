@@ -19,6 +19,9 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     name: Build Standalone Android APK
@@ -52,6 +55,21 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Patch expo-modules-core worklets CMake macro (WORKLETS_STABLE_API_TARGET)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const workletsPkg = JSON.parse(fs.readFileSync("node_modules/react-native-worklets/package.json", "utf8"));
+            const version = workletsPkg.version || "0.15.0";
+            const cmakePath = "node_modules/expo-modules-core/android/cmake/worklets.cmake";
+            let content = fs.readFileSync(cmakePath, "utf8");
+            if (!content.includes("WORKLETS_STABLE_API_TARGET")) {
+              content += `\ntarget_compile_definitions(\n  expo-modules-worklets\n  PRIVATE\n  WORKLETS_STABLE_API_TARGET="${version}"\n)\n`;
+              fs.writeFileSync(cmakePath, content, "utf8");
+              console.log("Patched worklets.cmake with WORKLETS_STABLE_API_TARGET=" + version);
+            }
+          '
+
       - name: Verify TypeScript & Unit Tests
         run: |
           npm run typecheck
@@ -77,3 +95,10 @@ jobs:
           name: DM3-Exec-Android-APK
           path: DM3-Exec.apk
           retention-days: 30
+
+      - name: Publish GitHub Release with direct APK download
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: DM3-Exec.apk
+          generate_release_notes: true
