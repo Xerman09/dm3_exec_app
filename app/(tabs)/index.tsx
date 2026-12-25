@@ -37,7 +37,7 @@ const SEVERITY_COLORS: Record<ActionItem['severity'], { bg: string; fg: string; 
 export default function DashboardTab() {
   const router = useRouter();
   const presets = useMemo(() => getDatePresets(), []);
-  const [selectedPreset, setSelectedPreset] = useState<DatePresetKey>('month');
+  const [selectedPreset, setSelectedPreset] = useState<DatePresetKey>('all');
 
   const activeRange = useMemo(
     () => presets.find((p) => p.key === selectedPreset) ?? presets[0],
@@ -157,7 +157,9 @@ export default function DashboardTab() {
                   <View>
                     <Text style={styles.heroKicker}>BILLING COMPLETION</Text>
                     <Text style={styles.heroPeriod}>
-                      {summary.billing_snapshot.period_start} → {summary.billing_snapshot.period_end}
+                      {summary.billing_snapshot.period_start && summary.billing_snapshot.period_end
+                        ? `${summary.billing_snapshot.period_start} → ${summary.billing_snapshot.period_end}`
+                        : 'All Time'}
                     </Text>
                   </View>
                   <View style={styles.heroCta}>

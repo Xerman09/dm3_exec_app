@@ -24,10 +24,10 @@ export function getDatePresets(now = new Date()): DatePresetOption[] {
   const yearStart = new Date(now.getFullYear(), 0, 1);
 
   return [
-    { key: 'month', label: 'This Month', start_date: formatYmd(monthStart), end_date: today },
-    { key: 'today', label: 'Today', start_date: today, end_date: today },
-    { key: 'week', label: '7 Days', start_date: formatYmd(weekStart), end_date: today },
-    { key: 'year', label: 'This Year', start_date: formatYmd(yearStart), end_date: today },
     { key: 'all', label: 'All Time' },
+    { key: 'year', label: 'This Year', start_date: formatYmd(yearStart), end_date: today },
+    { key: 'month', label: 'This Month', start_date: formatYmd(monthStart), end_date: today },
+    { key: 'week', label: '7 Days', start_date: formatYmd(weekStart), end_date: today },
+    { key: 'today', label: 'Today', start_date: today, end_date: today },
   ];
 }

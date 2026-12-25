@@ -21,8 +21,8 @@ export interface DashboardSummary {
     total: number;
   };
   billing_snapshot: {
-    period_start: string;
-    period_end: string;
+    period_start: string | null;
+    period_end: string | null;
     delivered_total: number;
     delivered_billed: number;
     delivered_unbilled: number;
