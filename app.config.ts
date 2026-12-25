@@ -80,7 +80,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     extra: {
       appEnv: APP_ENV,
       apiBaseUrl:
-        process.env.EXPO_PUBLIC_API_BASE_URL || 'http://10.0.2.2/dm3_system/dm3/api/exec/v1',
+        process.env.EXPO_PUBLIC_API_BASE_URL || 'https://dm3.dm3system.com/api/exec/v1',
       idleTimeoutMinutes: Number(process.env.EXPO_PUBLIC_IDLE_TIMEOUT_MINUTES || 15),
     },
   };

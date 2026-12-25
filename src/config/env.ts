@@ -16,7 +16,7 @@ export const env: AppConfig = envSchema.parse({
   apiBaseUrl:
     extra.apiBaseUrl ??
     process.env.EXPO_PUBLIC_API_BASE_URL ??
-    'http://10.0.2.2/dm3_system/dm3/api/exec/v1',
+    'https://dm3.dm3system.com/api/exec/v1',
   idleTimeoutMinutes: Number(
     extra.idleTimeoutMinutes ?? process.env.EXPO_PUBLIC_IDLE_TIMEOUT_MINUTES ?? 15,
   ),
