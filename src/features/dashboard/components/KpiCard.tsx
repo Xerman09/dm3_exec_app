@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, shadows, spacing, typography } from '@/theme/tokens';
+import { colors, radius, shadows, spacing } from '@/theme/tokens';
 
 interface KpiCardProps {
   label: string;
@@ -32,24 +32,25 @@ export function KpiCard({
       onPress={onPress}
       disabled={!onPress}
     >
-      <View style={[styles.topAccent, { backgroundColor: accentColor }]} />
-      <View style={styles.inner}>
-        <View style={styles.topRow}>
-          <View style={[styles.iconWrap, { backgroundColor: softBg }]}>
-            <Ionicons name={icon} size={18} color={accentColor} />
-          </View>
-          {onPress ? (
-            <Ionicons name="arrow-forward" size={14} color={colors.textMuted} />
-          ) : null}
-        </View>
-        <Text style={styles.value}>{value}</Text>
+      <View style={styles.topRow}>
         <Text style={styles.label} numberOfLines={1}>
           {label}
         </Text>
-        {subtitle ? (
-          <Text style={styles.subtitle} numberOfLines={1}>
-            {subtitle}
-          </Text>
+        <View style={[styles.iconCircle, { backgroundColor: softBg }]}>
+          <Ionicons name={icon} size={17} color={accentColor} />
+        </View>
+      </View>
+
+      <Text style={styles.value} numberOfLines={1}>
+        {value}
+      </Text>
+
+      <View style={styles.bottomRow}>
+        <Text style={styles.subtitle} numberOfLines={1}>
+          {subtitle ?? ''}
+        </Text>
+        {onPress ? (
+          <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
         ) : null}
       </View>
     </Pressable>
@@ -64,45 +65,54 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    overflow: 'hidden',
+    padding: spacing.lg,
+    justifyContent: 'space-between',
+    gap: 10,
   },
   cardPressed: {
     opacity: 0.88,
     transform: [{ scale: 0.985 }],
   },
-  topAccent: {
-    height: 3,
-    width: '100%',
-  },
-  inner: {
-    padding: spacing.md,
-    gap: 4,
-  },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    gap: spacing.xs,
   },
-  iconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
+  label: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    flex: 1,
+  },
+  iconCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   value: {
-    ...typography.kpiValue,
+    fontSize: 30,
+    fontWeight: '800',
+    lineHeight: 34,
+    letterSpacing: -0.6,
     color: colors.textPrimary,
     fontVariant: ['tabular-nums'],
   },
-  label: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    fontWeight: '700',
+  bottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.xs,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: colors.surfaceMuted,
   },
   subtitle: {
-    fontSize: 11,
+    fontSize: 12,
+    fontWeight: '500',
     color: colors.textMuted,
+    flex: 1,
   },
 });
