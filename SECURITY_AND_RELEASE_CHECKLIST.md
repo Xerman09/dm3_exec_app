@@ -24,3 +24,4 @@
    - Build internal beta: `eas build --profile preview --platform all`.
    - Complete pilot testing with 2+ separate tenant clinic owners via TestFlight (iOS) and Google Play Internal Testing (Android).
    - Build & submit production v1.0.0: `eas build --profile production --platform all` followed by `eas submit --platform all`.
+   - **APK Size Budget (≤ 20 MB):** Always compress release APKs (`arm64-v8a` only, R8 minification, resource shrinking, PNG crunching, and `jniLibs.useLegacyPackaging = true`) via `.github/workflows/build-android-apk.yml`.

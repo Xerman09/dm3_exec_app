@@ -26,6 +26,13 @@ The **DM3 Exec App** is a dedicated mobile companion application for **business 
    - **Audit Controls:** Every login, MFA challenge, failed access attempt, report view, export, and admin action is recorded in DM3's immutable audit log (`Logger::logAudit`).
    - **Transmission & Storage Security:** HTTPS/TLS 1.2+ only; tokens stored exclusively in hardware-backed encrypted storage (`expo-secure-store` / Keychain / Keystore); **never** persist PHI in AsyncStorage, logs, or unencrypted caches.
    - **Privacy Shielding:** App-switcher blur screen, screenshot restriction on sensitive screens, and **zero PHI** in push notifications.
+4. **Android APK Compression & Size Budget (≤ 20 MB):**
+   - Always compress and optimize every generated Android `.apk` file so the final distributable stays **at or under 20 MB** (never ship an uncompressed 100 MB universal fat APK).
+   - Every release APK build must enable:
+     - Single 64-bit mobile ABI (`reactNativeArchitectures=arm64-v8a`) instead of bundling `x86`, `x86_64`, and `armeabi-v7a`
+     - R8/ProGuard code minification (`android.enableMinifyInReleaseBuilds=true`)
+     - Unused resource shrinking (`android.enableShrinkResourcesInReleaseBuilds=true`) & PNG crunching (`android.enablePngCrunchInReleaseBuilds=true`)
+     - Native library DEFLATE compression (`packagingOptions { jniLibs { useLegacyPackaging = true } }`)
 
 ---
 

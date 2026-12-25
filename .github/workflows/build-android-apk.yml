@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build Standalone Android APK
+    name: Build Compressed Android APK (<= 20MB)
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -78,16 +78,60 @@ jobs:
       - name: Generate native Android project (Expo Prebuild)
         run: npx expo prebuild --platform android --clean --non-interactive
 
-      - name: Build standalone Release APK
+      - name: Apply APK compression & size optimization (arm64-v8a, R8 minify, shrink resources, compressed jniLibs)
+        run: |
+          node -e '
+            const fs = require("fs");
+
+            // 1) gradle.properties: single arm64-v8a ABI + R8 minify + resource shrink + PNG crunch
+            const propsPath = "android/gradle.properties";
+            let props = fs.readFileSync(propsPath, "utf8");
+            const setProp = (key, val) => {
+              const re = new RegExp(`^#?\\s*${key}=.*$`, "m");
+              if (re.test(props)) {
+                props = props.replace(re, `${key}=${val}`);
+              } else {
+                props += `\n${key}=${val}\n`;
+              }
+            };
+            setProp("reactNativeArchitectures", "arm64-v8a");
+            setProp("android.enableMinifyInReleaseBuilds", "true");
+            setProp("android.enableShrinkResourcesInReleaseBuilds", "true");
+            setProp("android.enablePngCrunchInReleaseBuilds", "true");
+            fs.writeFileSync(propsPath, props, "utf8");
+
+            // 2) app/build.gradle: enable DEFLATE compression for native .so libs (useLegacyPackaging = true)
+            const gradlePath = "android/app/build.gradle";
+            let gradle = fs.readFileSync(gradlePath, "utf8");
+            if (gradle.includes("useLegacyPackaging")) {
+              gradle = gradle.replace(/useLegacyPackaging\s*=?\s*\S+/g, "useLegacyPackaging true");
+            } else {
+              gradle = gradle.replace(
+                /android\s*\{/,
+                "android {\n    packagingOptions {\n        jniLibs {\n            useLegacyPackaging = true\n        }\n    }"
+              );
+            }
+            fs.writeFileSync(gradlePath, gradle, "utf8");
+            console.log("Applied APK compression settings to gradle.properties and app/build.gradle");
+          '
+
+      - name: Build compressed Release APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
-      - name: Prepare APK artifact
+      - name: Prepare & verify APK size (target <= 20MB)
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk DM3-Exec.apk
-          ls -lh DM3-Exec.apk
+          SIZE_BYTES=$(stat -c%s DM3-Exec.apk)
+          SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $SIZE_BYTES / (1024*1024)}")
+          echo "Final DM3-Exec.apk size: ${SIZE_MB} MB (${SIZE_BYTES} bytes)"
+          if [ "$SIZE_BYTES" -gt 20971520 ]; then
+            echo "::warning::DM3-Exec.apk (${SIZE_MB} MB) exceeded 20 MB target."
+          else
+            echo "APK size is within the 20 MB budget!"
+          fi
 
       - name: Upload DM3-Exec.apk artifact
         uses: actions/upload-artifact@v4
