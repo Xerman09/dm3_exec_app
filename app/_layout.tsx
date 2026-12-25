@@ -5,7 +5,9 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { fetchMeApi } from '@/api/auth';
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { PrivacyShield } from '@/components/PrivacyShield';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useAuthStore } from '@/store/authStore';
 import { tokenStorage } from '@/utils/secureStorage';
 
@@ -28,6 +30,8 @@ function AuthNavigationGate() {
   const setBootstrappingComplete = useAuthStore((s) => s.setBootstrappingComplete);
   const loadSecurityPrefs = useAuthStore((s) => s.loadSecurityPrefs);
   const clearSession = useAuthStore((s) => s.clearSession);
+
+  usePushNotifications();
 
   // Hydrate existing secure session on cold start
   useEffect(() => {
@@ -92,6 +96,7 @@ function AuthNavigationGate() {
 
   return (
     <PrivacyShield>
+      <OfflineBanner />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />

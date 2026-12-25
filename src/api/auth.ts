@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import { apiClient, ApiClientError } from '@/api/client';
+import { unregisterDeviceTokenApi } from '@/api/notifications';
 import type { ApiResponse, AuthUser, BusinessProfile, TenantContext } from '@/types/api';
 import { tokenStorage } from '@/utils/secureStorage';
 
@@ -77,6 +78,7 @@ export async function fetchMeApi(): Promise<MeResult> {
 }
 
 export async function logoutApi(allDevices = false): Promise<void> {
+  await unregisterDeviceTokenApi();
   const refreshToken = await tokenStorage.getRefreshToken();
   try {
     await apiClient.post('/auth/logout', {

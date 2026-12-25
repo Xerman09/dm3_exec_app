@@ -9,14 +9,16 @@ import { AuditLogsPanel } from '@/features/admin/components/AuditLogsPanel';
 import { BusinessProfilePanel } from '@/features/admin/components/BusinessProfilePanel';
 import { ComplaintsPanel } from '@/features/admin/components/ComplaintsPanel';
 import { TeamDirectoryPanel } from '@/features/admin/components/TeamDirectoryPanel';
+import { NotificationsPanel } from '@/features/notifications/components/NotificationsPanel';
 import { useBiometrics } from '@/hooks/useBiometrics';
 import { useAuthStore } from '@/store/authStore';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
 
-type AdminSection = 'security' | 'team' | 'profile' | 'complaints' | 'audit';
+type AdminSection = 'security' | 'alerts' | 'team' | 'profile' | 'complaints' | 'audit';
 
 const SECTIONS: { key: AdminSection; label: string }[] = [
   { key: 'security', label: 'Security' },
+  { key: 'alerts', label: 'Alerts' },
   { key: 'team', label: 'Team' },
   { key: 'profile', label: 'Clinic Profile' },
   { key: 'complaints', label: 'Complaints' },
@@ -97,6 +99,7 @@ export default function MoreTab() {
           })}
         </ScrollView>
 
+        {section === 'alerts' ? <NotificationsPanel /> : null}
         {section === 'team' ? <TeamDirectoryPanel /> : null}
         {section === 'profile' ? <BusinessProfilePanel /> : null}
         {section === 'complaints' ? <ComplaintsPanel /> : null}
