@@ -5,11 +5,27 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { logoutApi } from '@/api/auth';
 import { TenantHeader } from '@/components/TenantHeader';
+import { AuditLogsPanel } from '@/features/admin/components/AuditLogsPanel';
+import { BusinessProfilePanel } from '@/features/admin/components/BusinessProfilePanel';
+import { ComplaintsPanel } from '@/features/admin/components/ComplaintsPanel';
+import { TeamDirectoryPanel } from '@/features/admin/components/TeamDirectoryPanel';
 import { useBiometrics } from '@/hooks/useBiometrics';
 import { useAuthStore } from '@/store/authStore';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
 
+type AdminSection = 'security' | 'team' | 'profile' | 'complaints' | 'audit';
+
+const SECTIONS: { key: AdminSection; label: string }[] = [
+  { key: 'security', label: 'Security' },
+  { key: 'team', label: 'Team' },
+  { key: 'profile', label: 'Clinic Profile' },
+  { key: 'complaints', label: 'Complaints' },
+  { key: 'audit', label: 'Audit Logs' },
+];
+
 export default function MoreTab() {
+  const [section, setSection] = useState<AdminSection>('security');
+
   const user = useAuthStore((s) => s.user);
   const business = useAuthStore((s) => s.business);
   const biometricEnabled = useAuthStore((s) => s.biometricEnabled);
@@ -53,91 +69,125 @@ export default function MoreTab() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <TenantHeader title="More & Security" subtitle="Business profile, HIPAA controls, and session" />
+      <TenantHeader
+        title="Admin & Security"
+        subtitle="Team management, clinic profile, complaints, and HIPAA logs"
+      />
 
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Business & Account</Text>
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Clinic</Text>
-            <Text style={styles.rowValue}>{business?.name ?? '—'}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Account #</Text>
-            <Text style={styles.rowValue}>#{business?.acc_no ?? '—'}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Signed In As</Text>
-            <Text style={styles.rowValue}>{user?.username ?? '—'}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Role</Text>
-            <Text style={styles.rowValue}>{(user?.role ?? '—').toUpperCase()}</Text>
-          </View>
-          <View style={[styles.row, styles.rowLast]}>
-            <Text style={styles.rowLabel}>TOTP MFA</Text>
-            <Text
-              style={[
-                styles.rowValue,
-                { color: user?.totp_enabled ? colors.success : colors.warning },
-              ]}
-            >
-              {user?.totp_enabled ? 'Enabled' : 'Not Configured'}
-            </Text>
-          </View>
-        </View>
+        {/* Horizontal Admin Section Switcher */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.navRow}
+        >
+          {SECTIONS.map((s) => {
+            const active = section === s.key;
+            return (
+              <Pressable
+                key={s.key}
+                style={[styles.navChip, active && styles.navChipActive]}
+                onPress={() => setSection(s.key)}
+              >
+                <Text style={[styles.navChipText, active && styles.navChipTextActive]}>
+                  {s.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
 
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>HIPAA Device Security</Text>
+        {section === 'team' ? <TeamDirectoryPanel /> : null}
+        {section === 'profile' ? <BusinessProfilePanel /> : null}
+        {section === 'complaints' ? <ComplaintsPanel /> : null}
+        {section === 'audit' ? <AuditLogsPanel /> : null}
 
-          <View style={styles.switchRow}>
-            <View style={styles.switchTextWrap}>
-              <Text style={styles.switchTitle}>Biometric / PIN Lock</Text>
-              <Text style={styles.switchSub}>
-                {biometricsAvailable
-                  ? 'Require Face ID, Touch ID, or device passcode when returning to the app'
-                  : 'Biometric hardware not enrolled on this device'}
-              </Text>
+        {section === 'security' ? (
+          <>
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>Business & Account</Text>
+              <View style={styles.row}>
+                <Text style={styles.rowLabel}>Clinic</Text>
+                <Text style={styles.rowValue}>{business?.name ?? '—'}</Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={styles.rowLabel}>Account #</Text>
+                <Text style={styles.rowValue}>#{business?.acc_no ?? '—'}</Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={styles.rowLabel}>Signed In As</Text>
+                <Text style={styles.rowValue}>{user?.username ?? '—'}</Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={styles.rowLabel}>Role</Text>
+                <Text style={styles.rowValue}>{(user?.role ?? '—').toUpperCase()}</Text>
+              </View>
+              <View style={[styles.row, styles.rowLast]}>
+                <Text style={styles.rowLabel}>TOTP MFA</Text>
+                <Text
+                  style={[
+                    styles.rowValue,
+                    { color: user?.totp_enabled ? colors.success : colors.warning },
+                  ]}
+                >
+                  {user?.totp_enabled ? 'Enabled' : 'Not Configured'}
+                </Text>
+              </View>
             </View>
-            <Switch
-              value={biometricEnabled}
-              onValueChange={handleToggleBiometrics}
-              disabled={!biometricsAvailable}
-              trackColor={{ false: colors.border, true: colors.primaryLight }}
-              thumbColor={biometricEnabled ? colors.primary : '#FFFFFF'}
-            />
-          </View>
 
-          <View style={[styles.row, styles.rowLast]}>
-            <Text style={styles.rowLabel}>Idle Auto-Lock</Text>
-            <Text style={styles.rowValue}>{idleTimeoutMinutes} minutes</Text>
-          </View>
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>HIPAA Device Security</Text>
 
-          <Pressable style={styles.secondaryAction} onPress={lockApp}>
-            <Ionicons name="lock-closed-outline" size={18} color={colors.primary} />
-            <Text style={styles.secondaryActionText}>Lock App Now</Text>
-          </Pressable>
-        </View>
+              <View style={styles.switchRow}>
+                <View style={styles.switchTextWrap}>
+                  <Text style={styles.switchTitle}>Biometric / PIN Lock</Text>
+                  <Text style={styles.switchSub}>
+                    {biometricsAvailable
+                      ? 'Require Face ID, Touch ID, or device passcode when returning to the app'
+                      : 'Biometric hardware not enrolled on this device'}
+                  </Text>
+                </View>
+                <Switch
+                  value={biometricEnabled}
+                  onValueChange={handleToggleBiometrics}
+                  disabled={!biometricsAvailable}
+                  trackColor={{ false: colors.border, true: colors.primaryLight }}
+                  thumbColor={biometricEnabled ? colors.primary : '#FFFFFF'}
+                />
+              </View>
 
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Session</Text>
-          <Pressable
-            style={styles.dangerAction}
-            onPress={() => handleSignOut(false)}
-            disabled={signingOut}
-          >
-            <Ionicons name="log-out-outline" size={18} color={colors.danger} />
-            <Text style={styles.dangerActionText}>Sign Out</Text>
-          </Pressable>
-          <Pressable
-            style={styles.dangerActionOutline}
-            onPress={() => handleSignOut(true)}
-            disabled={signingOut}
-          >
-            <Ionicons name="phone-portrait-outline" size={18} color={colors.danger} />
-            <Text style={styles.dangerActionText}>Sign Out of All Devices</Text>
-          </Pressable>
-        </View>
+              <View style={[styles.row, styles.rowLast]}>
+                <Text style={styles.rowLabel}>Idle Auto-Lock</Text>
+                <Text style={styles.rowValue}>{idleTimeoutMinutes} minutes</Text>
+              </View>
+
+              <Pressable style={styles.secondaryAction} onPress={lockApp}>
+                <Ionicons name="lock-closed-outline" size={18} color={colors.primary} />
+                <Text style={styles.secondaryActionText}>Lock App Now</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>Session</Text>
+              <Pressable
+                style={styles.dangerAction}
+                onPress={() => handleSignOut(false)}
+                disabled={signingOut}
+              >
+                <Ionicons name="log-out-outline" size={18} color={colors.danger} />
+                <Text style={styles.dangerActionText}>Sign Out</Text>
+              </Pressable>
+              <Pressable
+                style={styles.dangerActionOutline}
+                onPress={() => handleSignOut(true)}
+                disabled={signingOut}
+              >
+                <Ionicons name="phone-portrait-outline" size={18} color={colors.danger} />
+                <Text style={styles.dangerActionText}>Sign Out of All Devices</Text>
+              </Pressable>
+            </View>
+          </>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -151,6 +201,30 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.lg,
     gap: spacing.lg,
+    paddingBottom: spacing.xxl,
+  },
+  navRow: {
+    gap: spacing.sm,
+  },
+  navChip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  navChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  navChipText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontWeight: '600',
+  },
+  navChipTextActive: {
+    color: '#FFFFFF',
   },
   card: {
     backgroundColor: colors.surface,
