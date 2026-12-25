@@ -41,6 +41,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
+    "test": "node --test src/utils/formatters.test.ts src/features/dashboard/datePresets.test.ts",
     "format": "prettier --write \"app/**/*.{ts,tsx}\" \"src/**/*.{ts,tsx}\" \"*.{ts,json}\""
   },
   "overrides": {
