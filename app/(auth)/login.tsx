@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -88,9 +89,11 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.header}>
-            <View style={styles.logoBadge}>
-              <Ionicons name="shield-checkmark" size={28} color="#FFFFFF" />
-            </View>
+            <Image
+              source={require('../../assets/dm3-exec-logo.png')}
+              style={styles.logoImage}
+              accessibilityLabel="DM3 Exec Logo"
+            />
             <Text style={styles.title}>DM3 Exec</Text>
             <Text style={styles.subtitle}>
               Sign in with your clinic account to access executive analytics.
@@ -238,13 +241,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
   },
-  logoBadge: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+  logoImage: {
+    width: 76,
+    height: 76,
+    borderRadius: radius.xl,
     marginBottom: spacing.xs,
   },
   title: {

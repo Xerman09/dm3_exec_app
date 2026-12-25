@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { type ReactNode, useEffect, useState } from 'react';
-import { AppState, type AppStateStatus, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, type AppStateStatus, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { logoutApi } from '@/api/auth';
 import { useBiometrics } from '@/hooks/useBiometrics';
@@ -71,9 +71,11 @@ export function PrivacyShield({ children }: PrivacyShieldProps) {
       {showOverlay ? (
         <View style={styles.overlay}>
           <View style={styles.card}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="shield-checkmark" size={34} color={colors.primary} />
-            </View>
+            <Image
+              source={require('../../assets/dm3-exec-logo.png')}
+              style={styles.logoImage}
+              accessibilityLabel="DM3 Exec Logo"
+            />
             <Text style={styles.title}>DM3 Exec Protected</Text>
             <Text style={styles.subtitle}>
               {business ? `${business.name} (#${business.acc_no})` : 'Session Locked'}
@@ -126,13 +128,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.full,
-    backgroundColor: colors.primarySoft,
-    justifyContent: 'center',
-    alignItems: 'center',
+  logoImage: {
+    width: 72,
+    height: 72,
+    borderRadius: radius.xl,
     marginBottom: spacing.xs,
   },
   title: {
