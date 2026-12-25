@@ -1,0 +1,79 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_env:
+        description: 'Environment (production or staging)'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+      api_base_url:
+        description: 'DM3 Executive API Base URL'
+        required: true
+        default: 'https://dm3.dm3system.com/api/exec/v1'
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-apk:
+    name: Build Standalone Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      EXPO_PUBLIC_APP_ENV: ${{ inputs.app_env || 'production' }}
+      EXPO_PUBLIC_API_BASE_URL: ${{ inputs.api_base_url || 'https://dm3.dm3system.com/api/exec/v1' }}
+      EXPO_PUBLIC_IDLE_TIMEOUT_MINUTES: '15'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Verify TypeScript & Unit Tests
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Generate native Android project (Expo Prebuild)
+        run: npx expo prebuild --platform android --clean --non-interactive
+
+      - name: Build standalone Release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Prepare APK artifact
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk DM3-Exec.apk
+          ls -lh DM3-Exec.apk
+
+      - name: Upload DM3-Exec.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DM3-Exec-Android-APK
+          path: DM3-Exec.apk
+          retention-days: 30
